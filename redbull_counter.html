@@ -163,11 +163,11 @@
       </div>
 
       <!-- Mode Switcher Tabs -->
-      <nav class="flex items-center bg-slate-900/80 p-1 rounded-xl border border-white/10">
-        <button id="tab-tracker" onclick="switchView('tracker')" class="px-3.5 sm:px-5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-white text-obsidian shadow">
+      <nav class="relative z-50 flex items-center bg-slate-900/90 p-1 rounded-xl border border-white/15">
+        <button id="tab-tracker" type="button" onclick="switchView('tracker')" class="cursor-pointer px-3.5 sm:px-5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-white text-obsidian shadow">
           Tracker
         </button>
-        <button id="tab-wrapped" onclick="switchView('wrapped')" class="px-3.5 sm:px-5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-white flex items-center gap-1.5">
+        <button id="tab-wrapped" type="button" onclick="switchView('wrapped')" class="cursor-pointer px-3.5 sm:px-5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-white flex items-center gap-1.5">
           <span>Wrapped</span>
           <span class="w-2 h-2 rounded-full bg-neonCrimson animate-pulse"></span>
         </button>
