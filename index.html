@@ -1,20 +1,24 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Claro's Trackers — Red Bull &amp; Chipli Chipli</title>
+  <title>Red Bull &amp; Chipli Chipli</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
-    html, body {
+    html,
+    body {
       height: 100%;
       width: 100%;
       overflow: hidden;
@@ -137,46 +141,25 @@
     }
   </style>
 </head>
+
 <body>
   <div class="app-shell">
     <nav class="tab-bar" role="tablist" aria-label="Tracker Switcher">
-      <button
-        type="button"
-        class="tab-btn"
-        role="tab"
-        aria-selected="false"
-        aria-controls="frame-redbull"
-        data-tab="redbull"
-      >
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="frame-redbull"
+        data-tab="redbull">
         Red Bull Counter
       </button>
-      <button
-        type="button"
-        class="tab-btn active"
-        role="tab"
-        aria-selected="true"
-        aria-controls="frame-chipli"
-        data-tab="chipli"
-      >
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="frame-chipli"
+        data-tab="chipli">
         Chipli Chipli
       </button>
     </nav>
 
     <main class="frames-container">
-      <iframe
-        id="frame-redbull"
-        class="app-frame"
-        src="redbull_counter.html?v=2"
-        title="Claro Got Wings? — Red Bull Counter & Wrapped"
-        role="tabpanel"
-      ></iframe>
-      <iframe
-        id="frame-chipli"
-        class="app-frame active"
-        src="chipli_chipli.html?v=2"
-        title="Chipli Chipli — Bottle Tracker & Wrapped"
-        role="tabpanel"
-      ></iframe>
+      <iframe id="frame-redbull" class="app-frame" src="redbull_counter.html?v=2"
+        title="Claro Got Wings? — Red Bull Counter & Wrapped" role="tabpanel"></iframe>
+      <iframe id="frame-chipli" class="app-frame active" src="chipli_chipli.html?v=2"
+        title="Chipli Chipli — Bottle Tracker & Wrapped" role="tabpanel"></iframe>
     </main>
   </div>
 
@@ -204,7 +187,7 @@
 
         try {
           localStorage.setItem(STORAGE_KEY, tabName);
-        } catch (_) {}
+        } catch (_) { }
       }
 
       buttons.forEach((btn) => {
@@ -216,8 +199,9 @@
         if (saved && frames[saved]) {
           switchTab(saved);
         }
-      } catch (_) {}
+      } catch (_) { }
     })();
   </script>
 </body>
+
 </html>

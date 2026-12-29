@@ -246,6 +246,7 @@
           <!-- Category Filter Pills -->
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" id="filter-pills">
             <button data-filter="all" onclick="setFilter('all')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-amberGold text-espresso shadow transition">All</button>
+            <button data-filter="traditional" onclick="setFilter('traditional')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Traditional</button>
             <button data-filter="whisky" onclick="setFilter('whisky')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Whisky</button>
             <button data-filter="gin" onclick="setFilter('gin')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Gin</button>
             <button data-filter="vodka" onclick="setFilter('vodka')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Vodka</button>
@@ -254,6 +255,11 @@
             <button data-filter="wine" onclick="setFilter('wine')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Wine</button>
             <button data-filter="beer" onclick="setFilter('beer')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Beer &amp; Cider</button>
             <button data-filter="liqueur" onclick="setFilter('liqueur')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Liqueur</button>
+            <button data-filter="cognac" onclick="setFilter('cognac')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Cognac</button>
+            <button data-filter="brandy" onclick="setFilter('brandy')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Brandy</button>
+            <button data-filter="aperitif" onclick="setFilter('aperitif')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Aperitif &amp; Vermouth</button>
+            <button data-filter="soju" onclick="setFilter('soju')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Soju</button>
+            <button data-filter="champagne" onclick="setFilter('champagne')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Champagne</button>
           </div>
 
           <button onclick="openAddBottleModal()" class="px-3.5 py-1.5 rounded-xl bg-amberGold/15 hover:bg-amberGold/25 border border-amberGold/40 text-amberGold text-xs font-semibold flex items-center gap-1.5 transition">
@@ -290,6 +296,7 @@
 
       <p class="text-center text-xs text-amber-200/40 pt-2">
         Chipli Chipli logs whole bottles &amp; bottle sizes locally in your browser. Please enjoy responsibly.
+        <span class="block mt-1">Catalogue entries reflect brands and variants listed by Kenyan retailers; availability changes. ABV is a reference value—verify the strength printed on your bottle before logging.</span>
       </p>
     </section>
 
@@ -412,7 +419,7 @@
 
       <div class="pt-2 border-t border-amber-100/10 text-[11px] text-amber-200/50 flex justify-between">
         <span>Stored bottles: <strong id="modal-log-count" class="text-amber-50">0</strong></span>
-        <span>Chipli Chipli • GitHub Pages Ready</span>
+        <span>Chipli Chipli • Kenya spirits catalogue • GitHub Pages Ready</span>
       </div>
     </div>
   </div>
@@ -458,6 +465,12 @@
               <option value="wine">Wine</option>
               <option value="beer">Beer &amp; Cider</option>
               <option value="liqueur">Liqueur</option>
+              <option value="cognac">Cognac</option>
+              <option value="brandy">Brandy</option>
+              <option value="aperitif">Aperitif &amp; Vermouth</option>
+              <option value="soju">Soju</option>
+              <option value="champagne">Champagne</option>
+              <option value="traditional">Traditional</option>
             </select>
           </div>
           <div>
@@ -500,7 +513,7 @@
     const STORAGE_KEY_CUSTOM_BOTTLES = 'chipli_chipli_custom_bottles_v1';
     const STORAGE_KEY_IMGS = 'chipli_chipli_custom_imgs_v1';
 
-    const BOTTLE_SIZES = [250, 330, 350, 375, 500, 700, 750, 1000, 1500];
+    const BOTTLE_SIZES = [200, 250, 275, 330, 350, 360, 375, 500, 700, 720, 750, 1000, 1500, 1750];
 
     function formatSize(ml) {
       if (ml === 1000) return '1L';
@@ -517,7 +530,13 @@
       tequila: 'Tequila',
       wine: 'Wine',
       beer: 'Beer & Cider',
-      liqueur: 'Liqueur'
+      liqueur: 'Liqueur',
+      cognac: 'Cognac',
+      brandy: 'Brandy',
+      aperitif: 'Aperitif & Vermouth',
+      soju: 'Soju',
+      champagne: 'Champagne',
+      traditional: 'Traditional'
     };
 
     const MONTH_NAMES = [
@@ -568,7 +587,7 @@
       { id: 'guinness', name: 'Guinness Foreign Extra', style: 'Dark Kenyan Stout', category: 'beer', defaultSize: 500, abv: 6.5, color: '#18181b', accent: '#f59e0b', shape: 'beer', capColor: '#27272a' },
       { id: 'amarula', name: 'Amarula Cream', style: 'Marula Fruit Cream', category: 'liqueur', defaultSize: 750, abv: 17.0, color: '#78350f', accent: '#fbbf24', shape: 'wine', capColor: '#d97706' },
       { id: 'best_cream', name: 'Best Cream', style: 'Kenyan Cream Liqueur', category: 'liqueur', defaultSize: 750, abv: 17.0, color: '#57534e', accent: '#f59e0b', shape: 'wine', capColor: '#b45309' },
-      { id: 'muratina', name: 'Muratina', style: 'Traditional Kikuyu Brew', category: 'wine', defaultSize: 500, abv: 6.0, color: '#92400e', accent: '#fbbf24', shape: 'wine', capColor: '#78350f' },
+      { id: 'muratina', name: 'Muratina', style: 'Traditional Kikuyu Brew', category: 'traditional', defaultSize: 500, abv: 6.0, color: '#92400e', accent: '#fbbf24', shape: 'wine', capColor: '#78350f' },
       { id: 'blue_ice', name: 'Blue Ice Vodka', style: 'Kenyan Vodka', category: 'vodka', defaultSize: 250, abv: 40.0, color: '#0284c7', accent: '#38bdf8', shape: 'tall', capColor: '#0369a1' },
       { id: 'torrero', name: 'Torrero', style: 'Caramel Energy Spirit', category: 'rum', defaultSize: 250, abv: 42.8, color: '#9a3412', accent: '#fb923c', shape: 'tall', capColor: '#7c2d12' },
       { id: 'dallas', name: 'Dallas', style: 'Kenyan Budget Spirit', category: 'whisky', defaultSize: 250, abv: 40.0, color: '#854d0e', accent: '#facc15', shape: 'square', capColor: '#713f12' },
@@ -588,7 +607,271 @@
       { id: 'meakins', name: 'Meakins Brandy', style: 'Kenyan Brandy', category: 'whisky', defaultSize: 250, abv: 40.0, color: '#9a3412', accent: '#f59e0b', shape: 'tall', capColor: '#7c2d12' },
       { id: 'flirt', name: 'Flirt Vodka', style: 'Triple Distilled Vodka', category: 'vodka', defaultSize: 750, abv: 37.5, color: '#e11d48', accent: '#fda4af', shape: 'tall', capColor: '#be123c' },
       { id: 'triple_ace', name: 'Triple Ace Vodka', style: 'Kenyan Vodka', category: 'vodka', defaultSize: 250, abv: 40.0, color: '#334155', accent: '#94a3b8', shape: 'tall', capColor: '#0f172a' },
-      { id: 'magic_moments', name: 'Magic Moments Vodka', style: 'Grain Vodka', category: 'vodka', defaultSize: 750, abv: 37.5, color: '#475569', accent: '#e2e8f0', shape: 'tall', capColor: '#1e293b' }
+      { id: 'magic_moments', name: 'Magic Moments Vodka', style: 'Grain Vodka', category: 'vodka', defaultSize: 750, abv: 37.5, color: '#475569', accent: '#e2e8f0', shape: 'tall', capColor: '#1e293b' },
+      { id: "jw_red", name: "Johnnie Walker Red Label", style: "Blended Scotch Whisky", category: "whisky", defaultSize: 750, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "jw_double_black", name: "Johnnie Walker Double Black", style: "Blended Scotch Whisky", category: "whisky", defaultSize: 750, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "jw_gold_reserve", name: "Johnnie Walker Gold Label Reserve", style: "Blended Scotch Whisky", category: "whisky", defaultSize: 750, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "jw_blue", name: "Johnnie Walker Blue Label", style: "Blended Scotch Whisky", category: "whisky", defaultSize: 750, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "chivas_12", name: "Chivas Regal 12 Year Old", style: "Blended Scotch Whisky", category: "whisky", defaultSize: 750, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "chivas_18", name: "Chivas Regal 18 Year Old", style: "Blended Scotch Whisky", category: "whisky", defaultSize: 750, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "glenfiddich_12", name: "Glenfiddich 12 Year Old", style: "Speyside Single Malt Scotch", category: "whisky", defaultSize: 700, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "glenfiddich_15", name: "Glenfiddich 15 Year Old", style: "Speyside Single Malt Scotch", category: "whisky", defaultSize: 700, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "glenfiddich_18", name: "Glenfiddich 18 Year Old", style: "Speyside Single Malt Scotch", category: "whisky", defaultSize: 700, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "glenfiddich_25", name: "Glenfiddich 25 Year Old Rare Oak", style: "Speyside Single Malt Scotch", category: "whisky", defaultSize: 700, abv: 43, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "glenlivet_12", name: "The Glenlivet 12 Year Old", style: "Speyside Single Malt Scotch", category: "whisky", defaultSize: 750, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "monkey_shoulder", name: "Monkey Shoulder", style: "Blended Malt Scotch Whisky", category: "whisky", defaultSize: 700, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ballantines_finest", name: "Ballantine's Finest", style: "Blended Scotch Whisky", category: "whisky", defaultSize: 750, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "famous_grouse", name: "The Famous Grouse", style: "Blended Scotch Whisky", category: "whisky", defaultSize: 750, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "jb_rare", name: "J&B Rare", style: "Blended Scotch Whisky", category: "whisky", defaultSize: 750, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "william_lawsons", name: "William Lawson's", style: "Blended Scotch Whisky", category: "whisky", defaultSize: 750, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "vat69", name: "VAT 69", style: "Blended Scotch Whisky", category: "whisky", defaultSize: 1000, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "singleton_12", name: "The Singleton 12 Year Old", style: "Single Malt Scotch Whisky", category: "whisky", defaultSize: 700, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "singleton_18", name: "The Singleton 18 Year Old", style: "Single Malt Scotch Whisky", category: "whisky", defaultSize: 750, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "macallan_12", name: "The Macallan 12 Year Old", style: "Single Malt Scotch Whisky", category: "whisky", defaultSize: 750, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "jura_10", name: "Isle of Jura 10 Year Old", style: "Single Malt Scotch Whisky", category: "whisky", defaultSize: 700, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "jim_beam_white", name: "Jim Beam White Label", style: "Kentucky Straight Bourbon", category: "whisky", defaultSize: 750, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "buffalo_trace", name: "Buffalo Trace", style: "Kentucky Straight Bourbon", category: "whisky", defaultSize: 750, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "bulleit_bourbon", name: "Bulleit Bourbon", style: "Kentucky Straight Bourbon", category: "whisky", defaultSize: 700, abv: 45, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "teeling_single_grain", name: "Teeling Single Grain", style: "Irish Whiskey", category: "whisky", defaultSize: 700, abv: 46, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "black_white", name: "Black & White", style: "Blended Scotch Whisky", category: "whisky", defaultSize: 750, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "aberlour_12", name: "Aberlour 12 Year Old", style: "Speyside Single Malt Scotch", category: "whisky", defaultSize: 700, abv: 40, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ciroc_vodka", name: "Cîroc Vodka", style: "French Grape Vodka", category: "vodka", defaultSize: 750, abv: 40, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "ciroc_peach", name: "Cîroc Peach", style: "Flavoured French Vodka", category: "vodka", defaultSize: 750, abv: 37.5, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "grey_goose", name: "Grey Goose Vodka", style: "French Wheat Vodka", category: "vodka", defaultSize: 750, abv: 40, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "belvedere", name: "Belvedere Vodka", style: "Polish Rye Vodka", category: "vodka", defaultSize: 700, abv: 40, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "ketel_one", name: "Ketel One Vodka", style: "Dutch Wheat Vodka", category: "vodka", defaultSize: 750, abv: 40, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "russian_standard", name: "Russian Standard Vodka", style: "Russian Vodka", category: "vodka", defaultSize: 750, abv: 40, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "skyy_vodka", name: "SKYY Vodka", style: "American Vodka", category: "vodka", defaultSize: 1000, abv: 40, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "stolichnaya", name: "Stolichnaya Vodka", style: "Premium Russian Vodka", category: "vodka", defaultSize: 750, abv: 40, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "ruskov", name: "Ruskov Vodka", style: "Grain Vodka", category: "vodka", defaultSize: 1000, abv: 37.5, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "beluga_noble", name: "Beluga Noble Vodka", style: "Premium Vodka", category: "vodka", defaultSize: 700, abv: 40, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "amsterdam_vodka", name: "Amsterdam Vodka", style: "Grain Vodka", category: "vodka", defaultSize: 750, abv: 40, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "cruz_vodka", name: "Cruz Vodka", style: "Grain Vodka", category: "vodka", defaultSize: 750, abv: 40, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "smirnoff_blue", name: "Smirnoff Blue", style: "Premium Vodka", category: "vodka", defaultSize: 750, abv: 50, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "smirnoff_raspberry", name: "Smirnoff Raspberry Twist", style: "Flavoured Vodka", category: "vodka", defaultSize: 750, abv: 37.5, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "smirnoff_blueberry", name: "Smirnoff Blueberry", style: "Flavoured Vodka", category: "vodka", defaultSize: 1000, abv: 37.5, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "gordons", name: "Gordon’s London Dry Gin", style: "London Dry Gin", category: "gin", defaultSize: 750, abv: 37.5, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "beefeater", name: "Beefeater London Dry Gin", style: "London Dry Gin", category: "gin", defaultSize: 700, abv: 40, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "bombay_sapphire", name: "Bombay Sapphire", style: "London Dry Gin", category: "gin", defaultSize: 750, abv: 40, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "hendricks", name: "Hendrick’s Gin", style: "Scottish Gin", category: "gin", defaultSize: 700, abv: 41.4, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "roku", name: "Roku Japanese Craft Gin", style: "Japanese Gin", category: "gin", defaultSize: 700, abv: 43, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "seagrams_gin", name: "Seagram's Extra Dry Gin", style: "American Dry Gin", category: "gin", defaultSize: 750, abv: 40, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "new_amsterdam_gin", name: "New Amsterdam Gin", style: "American Gin", category: "gin", defaultSize: 750, abv: 40, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "bulldog_gin", name: "Bulldog London Dry Gin", style: "London Dry Gin", category: "gin", defaultSize: 700, abv: 40, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "botanist_gin", name: "The Botanist Islay Dry Gin", style: "Scottish Dry Gin", category: "gin", defaultSize: 700, abv: 46, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "malfy_limon", name: "Malfy Gin Con Limone", style: "Italian Citrus Gin", category: "gin", defaultSize: 750, abv: 41, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "malfy_rosa", name: "Malfy Gin Rosa", style: "Italian Pink Gin", category: "gin", defaultSize: 750, abv: 41, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "ko_58_classic", name: "Kenyan Originals 58 Classic Gin", style: "Kenyan Botanical Gin", category: "gin", defaultSize: 750, abv: 40, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "ko_blush", name: "Kenyan Originals KO Blush Gin", style: "Kenyan Pink Gin", category: "gin", defaultSize: 750, abv: 40, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "ko_spiced_orange", name: "Kenyan Originals 58 Spiced Orange Gin", style: "Kenyan Spiced Gin", category: "gin", defaultSize: 350, abv: 40, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "caribia_gin", name: "Caribia Gin", style: "Kenyan Dry Gin", category: "gin", defaultSize: 750, abv: 40, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "six_dogs_karoo", name: "Six Dogs Karoo Gin", style: "South African Craft Gin", category: "gin", defaultSize: 750, abv: 43, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "sakurao_gin", name: "Sakurao Classic Gin", style: "Japanese Craft Gin", category: "gin", defaultSize: 700, abv: 47, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "musgrave_gin", name: "Musgrave Pink Gin", style: "South African Craft Gin", category: "gin", defaultSize: 750, abv: 43.5, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "whitley_neill", name: "Whitley Neill Original Gin", style: "London Dry Gin", category: "gin", defaultSize: 700, abv: 43, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "bacardi_white", name: "Bacardí Carta Blanca", style: "White Rum", category: "rum", defaultSize: 750, abv: 37.5, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "bacardi_black", name: "Bacardí Carta Negra", style: "Dark Rum", category: "rum", defaultSize: 750, abv: 37.5, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "bacardi_spiced", name: "Bacardí Spiced", style: "Spiced Rum", category: "rum", defaultSize: 750, abv: 40, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "havana_3", name: "Havana Club 3 Años", style: "White Rum", category: "rum", defaultSize: 700, abv: 40, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "havana_7", name: "Havana Club 7 Años", style: "Aged Cuban Rum", category: "rum", defaultSize: 700, abv: 40, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "bumbu_original", name: "Bumbu Original Rum", style: "Barbados Aged Rum", category: "rum", defaultSize: 700, abv: 40, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "kraken", name: "The Kraken Black Spiced Rum", style: "Black Spiced Rum", category: "rum", defaultSize: 700, abv: 40, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "malibu", name: "Malibu Original Coconut Rum", style: "Coconut Flavoured Rum", category: "rum", defaultSize: 750, abv: 21, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "myers_dark", name: "Myers’s Original Dark Rum", style: "Dark Jamaican Rum", category: "rum", defaultSize: 750, abv: 40, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "appleton_signature", name: "Appleton Estate Signature", style: "Jamaican Rum", category: "rum", defaultSize: 750, abv: 40, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "new_grove", name: "New Grove Double Cask Rum", style: "Mauritian Rum", category: "rum", defaultSize: 700, abv: 40, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "old_nick", name: "Old Nick White Rum", style: "White Rum", category: "rum", defaultSize: 750, abv: 37.5, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "lambs_navy", name: "Lamb’s Navy Rum", style: "Dark Rum", category: "rum", defaultSize: 700, abv: 40, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "cachaca_51", name: "Cachaça 51", style: "Brazilian Sugarcane Spirit", category: "rum", defaultSize: 1000, abv: 40, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "mount_gay_eclipse", name: "Mount Gay Eclipse", style: "Barbados Rum", category: "rum", defaultSize: 700, abv: 40, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "zacapa_23", name: "Ron Zacapa 23", style: "Aged Guatemalan Rum", category: "rum", defaultSize: 700, abv: 40, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "olmeca_gold", name: "Olmeca Gold", style: "Gold Tequila", category: "tequila", defaultSize: 700, abv: 38, color: "#ca8a04", accent: "#eab308", shape: "square", capColor: "#713f12" },
+      { id: "olmeca_blanco", name: "Olmeca Blanco", style: "Silver Tequila", category: "tequila", defaultSize: 700, abv: 38, color: "#ca8a04", accent: "#eab308", shape: "square", capColor: "#713f12" },
+      { id: "patron_silver", name: "Patrón Silver", style: "Silver Tequila", category: "tequila", defaultSize: 750, abv: 40, color: "#ca8a04", accent: "#eab308", shape: "square", capColor: "#713f12" },
+      { id: "don_julio_blanco", name: "Don Julio Blanco", style: "Blanco Tequila", category: "tequila", defaultSize: 750, abv: 38, color: "#ca8a04", accent: "#eab308", shape: "square", capColor: "#713f12" },
+      { id: "don_julio_reposado", name: "Don Julio Reposado", style: "Reposado Tequila", category: "tequila", defaultSize: 750, abv: 38, color: "#ca8a04", accent: "#eab308", shape: "square", capColor: "#713f12" },
+      { id: "don_julio_anejo", name: "Don Julio Añejo", style: "Añejo Tequila", category: "tequila", defaultSize: 750, abv: 38, color: "#ca8a04", accent: "#eab308", shape: "square", capColor: "#713f12" },
+      { id: "don_julio_1942", name: "Don Julio 1942", style: "Añejo Tequila", category: "tequila", defaultSize: 700, abv: 40, color: "#ca8a04", accent: "#eab308", shape: "square", capColor: "#713f12" },
+      { id: "1800_silver", name: "1800 Silver", style: "Silver Tequila", category: "tequila", defaultSize: 750, abv: 40, color: "#ca8a04", accent: "#eab308", shape: "square", capColor: "#713f12" },
+      { id: "sierra_silver", name: "Sierra Silver", style: "Blanco Tequila", category: "tequila", defaultSize: 700, abv: 38, color: "#ca8a04", accent: "#eab308", shape: "square", capColor: "#713f12" },
+      { id: "casamigos_blanco", name: "Casamigos Blanco", style: "Blanco Tequila", category: "tequila", defaultSize: 750, abv: 40, color: "#ca8a04", accent: "#eab308", shape: "square", capColor: "#713f12" },
+      { id: "el_jimador_blanco", name: "El Jimador Blanco", style: "Blanco Tequila", category: "tequila", defaultSize: 750, abv: 40, color: "#ca8a04", accent: "#eab308", shape: "square", capColor: "#713f12" },
+      { id: "sauza_silver", name: "Sauza Silver", style: "Silver Tequila", category: "tequila", defaultSize: 750, abv: 40, color: "#ca8a04", accent: "#eab308", shape: "square", capColor: "#713f12" },
+      { id: "hennessy_vs", name: "Hennessy Very Special (VS)", style: "Cognac", category: "cognac", defaultSize: 700, abv: 40, color: "#7c2d12", accent: "#fb923c", shape: "square", capColor: "#431407" },
+      { id: "hennessy_vsop", name: "Hennessy VSOP", style: "Cognac", category: "cognac", defaultSize: 700, abv: 40, color: "#7c2d12", accent: "#fb923c", shape: "square", capColor: "#431407" },
+      { id: "hennessy_xo", name: "Hennessy XO", style: "Cognac", category: "cognac", defaultSize: 700, abv: 40, color: "#7c2d12", accent: "#fb923c", shape: "square", capColor: "#431407" },
+      { id: "martell_vs", name: "Martell VS", style: "Cognac", category: "cognac", defaultSize: 700, abv: 40, color: "#7c2d12", accent: "#fb923c", shape: "square", capColor: "#431407" },
+      { id: "martell_vsop", name: "Martell VSOP", style: "Cognac", category: "cognac", defaultSize: 700, abv: 40, color: "#7c2d12", accent: "#fb923c", shape: "square", capColor: "#431407" },
+      { id: "martell_blue_swift", name: "Martell Blue Swift", style: "Cognac", category: "cognac", defaultSize: 700, abv: 40, color: "#7c2d12", accent: "#fb923c", shape: "square", capColor: "#431407" },
+      { id: "remy_vsop", name: "Rémy Martin VSOP", style: "Fine Champagne Cognac", category: "cognac", defaultSize: 700, abv: 40, color: "#7c2d12", accent: "#fb923c", shape: "square", capColor: "#431407" },
+      { id: "remy_xo", name: "Rémy Martin XO", style: "Fine Champagne Cognac", category: "cognac", defaultSize: 700, abv: 40, color: "#7c2d12", accent: "#fb923c", shape: "square", capColor: "#431407" },
+      { id: "courvoisier_vs", name: "Courvoisier VS", style: "Cognac", category: "cognac", defaultSize: 700, abv: 40, color: "#7c2d12", accent: "#fb923c", shape: "square", capColor: "#431407" },
+      { id: "courvoisier_vsop", name: "Courvoisier VSOP", style: "Cognac", category: "cognac", defaultSize: 700, abv: 40, color: "#7c2d12", accent: "#fb923c", shape: "square", capColor: "#431407" },
+      { id: "camus_vsop", name: "Camus VSOP", style: "Cognac", category: "cognac", defaultSize: 700, abv: 40, color: "#7c2d12", accent: "#fb923c", shape: "square", capColor: "#431407" },
+      { id: "bisquit_vs", name: "Bisquit & Dubouché VS", style: "Cognac", category: "cognac", defaultSize: 700, abv: 40, color: "#7c2d12", accent: "#fb923c", shape: "square", capColor: "#431407" },
+      { id: "meukow_vs", name: "Meukow VS", style: "Cognac", category: "cognac", defaultSize: 700, abv: 40, color: "#7c2d12", accent: "#fb923c", shape: "square", capColor: "#431407" },
+      { id: "kwv_5", name: "KWV 5 Year Old Brandy", style: "South African Brandy", category: "brandy", defaultSize: 750, abv: 40, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "kwv_10", name: "KWV 10 Year Old Brandy", style: "South African Brandy", category: "brandy", defaultSize: 750, abv: 40, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "kwv_15", name: "KWV 15 Year Old Brandy", style: "South African Brandy", category: "brandy", defaultSize: 750, abv: 40, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "st_remy_vsop", name: "St-Rémy VSOP", style: "French Brandy", category: "brandy", defaultSize: 700, abv: 40, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "three_barrels", name: "Three Barrels VSOP", style: "French Brandy", category: "brandy", defaultSize: 700, abv: 40, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "torres_10", name: "Torres 10", style: "Spanish Brandy", category: "brandy", defaultSize: 700, abv: 38, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "jp_chenet_brandy", name: "J.P. Chenet Brandy", style: "French Brandy", category: "brandy", defaultSize: 700, abv: 36, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "bardinet_brandy", name: "Bardinet VSOP Brandy", style: "French Brandy", category: "brandy", defaultSize: 700, abv: 36, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "don_montego", name: "Don Montego Brandy", style: "Brandy", category: "brandy", defaultSize: 750, abv: 40, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "comte_joseph", name: "Comte Joseph Brandy", style: "Brandy", category: "brandy", defaultSize: 700, abv: 40, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "davidoff_brandy", name: "Davidoff VSOP Brandy", style: "Brandy", category: "brandy", defaultSize: 700, abv: 40, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "kyron_brandy", name: "Kyron Brandy", style: "Brandy", category: "brandy", defaultSize: 750, abv: 40, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "jagermeister", name: "Jägermeister", style: "Herbal Liqueur", category: "liqueur", defaultSize: 700, abv: 35, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "kahlua", name: "Kahlúa Original", style: "Coffee Liqueur", category: "liqueur", defaultSize: 700, abv: 20, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "cointreau", name: "Cointreau", style: "Orange Liqueur", category: "liqueur", defaultSize: 700, abv: 40, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "grand_marnier", name: "Grand Marnier Cordon Rouge", style: "Orange Cognac Liqueur", category: "liqueur", defaultSize: 700, abv: 40, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "disaronno", name: "Disaronno Originale", style: "Amaretto Liqueur", category: "liqueur", defaultSize: 700, abv: 28, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "archers_peach", name: "Archers Peach Schnapps", style: "Peach Liqueur", category: "liqueur", defaultSize: 700, abv: 18, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "southern_comfort", name: "Southern Comfort", style: "Whiskey Liqueur", category: "liqueur", defaultSize: 700, abv: 35, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "frangelico", name: "Frangelico", style: "Hazelnut Liqueur", category: "liqueur", defaultSize: 700, abv: 20, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "bols_blue", name: "Bols Blue Curaçao", style: "Orange Liqueur", category: "liqueur", defaultSize: 700, abv: 21, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "bols_triple_sec", name: "Bols Triple Sec", style: "Orange Liqueur", category: "liqueur", defaultSize: 700, abv: 38, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "tia_maria", name: "Tia Maria", style: "Coffee Liqueur", category: "liqueur", defaultSize: 700, abv: 20, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "fernet_branca", name: "Fernet-Branca", style: "Amaro Herbal Liqueur", category: "liqueur", defaultSize: 700, abv: 39, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "amarula_vanilla", name: "Amarula Vanilla Spice", style: "Cream Liqueur", category: "liqueur", defaultSize: 1000, abv: 17, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "amarula_raspberry", name: "Amarula Raspberry & Chocolate", style: "Cream Liqueur", category: "liqueur", defaultSize: 750, abv: 15.5, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "butlers_blue", name: "Butler’s Blue Curaçao", style: "Orange Liqueur", category: "liqueur", defaultSize: 750, abv: 24, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "butlers_peppermint", name: "Butler’s Peppermint", style: "Peppermint Liqueur", category: "liqueur", defaultSize: 750, abv: 24, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "tequila_rose", name: "Tequila Rose Strawberry Cream", style: "Strawberry Cream Liqueur", category: "liqueur", defaultSize: 700, abv: 15, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "aperol", name: "Aperol", style: "Italian Aperitif", category: "aperitif", defaultSize: 700, abv: 11, color: "#9f1239", accent: "#fb7185", shape: "wine", capColor: "#7f1d1d" },
+      { id: "campari", name: "Campari", style: "Italian Bitter Aperitif", category: "aperitif", defaultSize: 700, abv: 25, color: "#9f1239", accent: "#fb7185", shape: "wine", capColor: "#7f1d1d" },
+      { id: "martini_bianco", name: "Martini Bianco", style: "White Vermouth", category: "aperitif", defaultSize: 750, abv: 15, color: "#9f1239", accent: "#fb7185", shape: "wine", capColor: "#7f1d1d" },
+      { id: "martini_rosso", name: "Martini Rosso", style: "Red Vermouth", category: "aperitif", defaultSize: 750, abv: 15, color: "#9f1239", accent: "#fb7185", shape: "wine", capColor: "#7f1d1d" },
+      { id: "martini_extra_dry", name: "Martini Extra Dry", style: "Dry Vermouth", category: "aperitif", defaultSize: 750, abv: 18, color: "#9f1239", accent: "#fb7185", shape: "wine", capColor: "#7f1d1d" },
+      { id: "cinzano_rosso", name: "Cinzano Rosso", style: "Red Vermouth", category: "aperitif", defaultSize: 750, abv: 15, color: "#9f1239", accent: "#fb7185", shape: "wine", capColor: "#7f1d1d" },
+      { id: "cinzano_bianco", name: "Cinzano Bianco", style: "White Vermouth", category: "aperitif", defaultSize: 750, abv: 15, color: "#9f1239", accent: "#fb7185", shape: "wine", capColor: "#7f1d1d" },
+      { id: "pimms_no1", name: "Pimm's No. 1 Cup", style: "Gin-Based Aperitif", category: "aperitif", defaultSize: 700, abv: 25, color: "#9f1239", accent: "#fb7185", shape: "wine", capColor: "#7f1d1d" },
+      { id: "lillet_blanc", name: "Lillet Blanc", style: "French Aperitif Wine", category: "aperitif", defaultSize: 750, abv: 17, color: "#9f1239", accent: "#fb7185", shape: "wine", capColor: "#7f1d1d" },
+      { id: "angostura_bitters", name: "Angostura Aromatic Bitters", style: "Cocktail Bitters", category: "aperitif", defaultSize: 200, abv: 44.7, color: "#9f1239", accent: "#fb7185", shape: "wine", capColor: "#7f1d1d" },
+      { id: "jinro_fresh", name: "Jinro Chamisul Fresh", style: "Soju", category: "soju", defaultSize: 360, abv: 16, color: "#0f766e", accent: "#5eead4", shape: "round", capColor: "#115e59" },
+      { id: "jinro_original", name: "Jinro Chamisul Original", style: "Soju", category: "soju", defaultSize: 350, abv: 20.1, color: "#0f766e", accent: "#5eead4", shape: "round", capColor: "#115e59" },
+      { id: "jinro_is_back", name: "Jinro Is Back Blue (Soju)", style: "Soju", category: "soju", defaultSize: 360, abv: 16.5, color: "#0f766e", accent: "#5eead4", shape: "round", capColor: "#115e59" },
+      { id: "jinro_green_grape", name: "Jinro Green Grape", style: "Flavoured Soju", category: "soju", defaultSize: 360, abv: 13, color: "#0f766e", accent: "#5eead4", shape: "round", capColor: "#115e59" },
+      { id: "jinro_grapefruit", name: "Jinro Grapefruit", style: "Flavoured Soju", category: "soju", defaultSize: 360, abv: 13, color: "#0f766e", accent: "#5eead4", shape: "round", capColor: "#115e59" },
+      { id: "jinro_lemon", name: "Jinro Lemon", style: "Flavoured Soju", category: "soju", defaultSize: 360, abv: 13, color: "#0f766e", accent: "#5eead4", shape: "round", capColor: "#115e59" },
+      { id: "jinro_peach", name: "Jinro Peach", style: "Flavoured Soju", category: "soju", defaultSize: 360, abv: 13, color: "#0f766e", accent: "#5eead4", shape: "round", capColor: "#115e59" },
+      { id: "jinro_plum", name: "Jinro Plum", style: "Flavoured Soju", category: "soju", defaultSize: 360, abv: 13, color: "#0f766e", accent: "#5eead4", shape: "round", capColor: "#115e59" },
+      { id: "jinro_strawberry", name: "Jinro Strawberry", style: "Flavoured Soju", category: "soju", defaultSize: 360, abv: 13, color: "#0f766e", accent: "#5eead4", shape: "round", capColor: "#115e59" },
+      { id: "jinro_24", name: "Jinro Soju 24", style: "Soju", category: "soju", defaultSize: 700, abv: 24, color: "#0f766e", accent: "#5eead4", shape: "round", capColor: "#115e59" },
+      { id: "moet_imperial", name: "Moët & Chandon Impérial Brut", style: "Champagne", category: "champagne", defaultSize: 750, abv: 12, color: "#a16207", accent: "#facc15", shape: "wine", capColor: "#78350f" },
+      { id: "veuve_yellow", name: "Veuve Clicquot Yellow Label Brut", style: "Champagne", category: "champagne", defaultSize: 750, abv: 12, color: "#a16207", accent: "#facc15", shape: "wine", capColor: "#78350f" },
+      { id: "belaire_rose", name: "Luc Belaire Rosé", style: "Sparkling Rosé", category: "champagne", defaultSize: 750, abv: 12.5, color: "#a16207", accent: "#facc15", shape: "wine", capColor: "#78350f" },
+      { id: "dom_perignon_vintage", name: "Dom Pérignon Vintage", style: "Champagne", category: "champagne", defaultSize: 750, abv: 12.5, color: "#a16207", accent: "#facc15", shape: "wine", capColor: "#78350f" },
+      { id: "laurent_perrier_brut", name: "Laurent-Perrier La Cuvée Brut", style: "Champagne", category: "champagne", defaultSize: 750, abv: 12, color: "#a16207", accent: "#facc15", shape: "wine", capColor: "#78350f" },
+      { id: "eabl_tusker_lite", name: "Tusker Lite", style: "EABL beer portfolio", category: "beer", defaultSize: 330, abv: 4.0, color: "#166534", accent: "#86EFAC", shape: "beer", capColor: "#86EFAC" },
+      { id: "eabl_tusker_ndimu", name: "Tusker Ndimu", style: "Lemon-flavoured lager", category: "beer", defaultSize: 500, abv: 4.0, color: "#65A30D", accent: "#D9F99D", shape: "beer", capColor: "#D9F99D" },
+      { id: "eabl_pilsner", name: "Pilsner Lager", style: "Kenyan lager", category: "beer", defaultSize: 500, abv: 4.7, color: "#1D4ED8", accent: "#93C5FD", shape: "beer", capColor: "#93C5FD" },
+      { id: "eabl_guinness_smooth", name: "Guinness Smooth", style: "Smooth stout", category: "beer", defaultSize: 500, abv: 4.5, color: "#292524", accent: "#A8A29E", shape: "beer", capColor: "#A8A29E" },
+      { id: "eabl_senator", name: "Senator Keg", style: "Sorghum beer (keg)", category: "beer", defaultSize: 500, abv: 4.0, color: "#78350F", accent: "#FBBF24", shape: "beer", capColor: "#FBBF24" },
+      { id: "eabl_allsopps", name: "Allsopps Lager", style: "Kenyan lager", category: "beer", defaultSize: 500, abv: 4.2, color: "#92400E", accent: "#FDE68A", shape: "beer", capColor: "#FDE68A" },
+      { id: "eabl_bell", name: "Bell Lager", style: "Ugandan lager", category: "beer", defaultSize: 500, abv: 4.2, color: "#CA8A04", accent: "#FDE047", shape: "beer", capColor: "#FDE047" },
+      { id: "eabl_serengeti", name: "Serengeti Premium Lager", style: "Tanzanian premium lager", category: "beer", defaultSize: 500, abv: 5.5, color: "#854D0E", accent: "#FACC15", shape: "beer", capColor: "#FACC15" },
+      { id: "eabl_whitecap_crisp", name: "WhiteCap Crisp", style: "Crisp lager", category: "beer", defaultSize: 500, abv: 4.2, color: "#0E7490", accent: "#67E8F9", shape: "beer", capColor: "#67E8F9" },
+      { id: "eabl_orijin", name: "Orijin Original", style: "Herbal and fruit-flavoured RTD", category: "liqueur", defaultSize: 300, abv: 6.0, color: "#166534", accent: "#BEF264", shape: "wine", capColor: "#BEF264" },
+      { id: "eabl_snapp", name: "Snapp Apple", style: "Apple-flavoured RTD", category: "liqueur", defaultSize: 300, abv: 5.0, color: "#BE123C", accent: "#FDA4AF", shape: "wine", capColor: "#FDA4AF" },
+      { id: "eabl_uganda_waragi", name: "Uganda Waragi", style: "Ugandan gin/spirit", category: "gin", defaultSize: 750, abv: 40.0, color: "#0F766E", accent: "#5EEAD4", shape: "round", capColor: "#5EEAD4" },
+      { id: "eabl_v_and_a", name: "V&A Sherry", style: "Fortified sherry", category: "wine", defaultSize: 750, abv: 17.0, color: "#7C2D12", accent: "#FDBA74", shape: "wine", capColor: "#FDBA74" },
+      { id: "eabl_baileys_delight", name: "Baileys Delight", style: "Cream liqueur", category: "liqueur", defaultSize: 750, abv: 17.0, color: "#451A03", accent: "#D97706", shape: "wine", capColor: "#D97706" },
+      { id: "eabl_captain_morgan_gold", name: "Captain Morgan Gold", style: "Gold rum", category: "rum", defaultSize: 750, abv: 35.0, color: "#B45309", accent: "#FDE68A", shape: "tall", capColor: "#FDE68A" },
+      { id: "eabl_tanqueray10", name: "Tanqueray No. Ten", style: "Premium gin", category: "gin", defaultSize: 750, abv: 47.3, color: "#047857", accent: "#6EE7B7", shape: "round", capColor: "#6EE7B7" },
+      { id: "eabl_tanqueray_sevilla", name: "Tanqueray Sevilla", style: "Orange gin", category: "gin", defaultSize: 700, abv: 41.3, color: "#C2410C", accent: "#FDBA74", shape: "round", capColor: "#FDBA74" },
+      { id: "eabl_mcdowells", name: "McDowell's Whisky", style: "Blended whisky", category: "whisky", defaultSize: 750, abv: 42.8, color: "#1D4ED8", accent: "#93C5FD", shape: "square", capColor: "#93C5FD" },
+      { id: "ke_jw_green", name: "Johnnie Walker Green Label", style: "Blended malt Scotch whisky", category: "whisky", defaultSize: 750, abv: 43.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ke_chivas_15", name: "Chivas Regal XV 15 Year Old", style: "Blended Scotch whisky", category: "whisky", defaultSize: 750, abv: 40.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ke_ballantines_12", name: "Ballantine's 12 Year Old", style: "Blended Scotch whisky", category: "whisky", defaultSize: 750, abv: 40.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ke_grants_triple_wood", name: "Grant's Triple Wood", style: "Blended Scotch whisky", category: "whisky", defaultSize: 750, abv: 40.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ke_tullamore_dew", name: "Tullamore D.E.W.", style: "Irish blended whiskey", category: "whisky", defaultSize: 750, abv: 40.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ke_glenlivet_founders", name: "The Glenlivet Founder's Reserve", style: "Speyside single malt Scotch", category: "whisky", defaultSize: 750, abv: 40.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ke_glenlivet_15", name: "The Glenlivet 15 Year Old", style: "French Oak Reserve single malt", category: "whisky", defaultSize: 750, abv: 40.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ke_glenlivet_18", name: "The Glenlivet 18 Year Old", style: "Speyside single malt Scotch", category: "whisky", defaultSize: 750, abv: 40.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ke_jack_gentleman", name: "Jack Daniel's Gentleman Jack", style: "Tennessee whiskey", category: "whisky", defaultSize: 700, abv: 40.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ke_jack_honey", name: "Jack Daniel's Tennessee Honey", style: "Honey liqueur-blended Tennessee whiskey", category: "whisky", defaultSize: 700, abv: 35.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ke_jack_fire", name: "Jack Daniel's Tennessee Fire", style: "Cinnamon-flavoured whiskey liqueur", category: "whisky", defaultSize: 700, abv: 35.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ke_jameson_black_barrel", name: "Jameson Black Barrel", style: "Triple-distilled Irish whiskey", category: "whisky", defaultSize: 750, abv: 40.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ke_bushmills_original", name: "Bushmills Original", style: "Irish blended whiskey", category: "whisky", defaultSize: 700, abv: 40.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ke_dewars_12", name: "Dewar's 12 Year Old", style: "Blended Scotch whisky", category: "whisky", defaultSize: 750, abv: 40.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ke_john_barr_red", name: "John Barr Finest Red", style: "Blended Scotch whisky", category: "whisky", defaultSize: 750, abv: 40.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ke_john_barr_black", name: "John Barr Reserve Black", style: "Blended Scotch whisky", category: "whisky", defaultSize: 750, abv: 40.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ke_makers_mark", name: "Maker's Mark", style: "Kentucky straight bourbon", category: "whisky", defaultSize: 700, abv: 45.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "ke_absolut_vanilia", name: "Absolut Vanilia", style: "Vanilla-flavoured Swedish vodka", category: "vodka", defaultSize: 750, abv: 40.0, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "ke_absolut_citron", name: "Absolut Citron", style: "Lemon-flavoured Swedish vodka", category: "vodka", defaultSize: 750, abv: 40.0, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "ke_absolut_raspberri", name: "Absolut Raspberri", style: "Raspberry-flavoured Swedish vodka", category: "vodka", defaultSize: 750, abv: 40.0, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "ke_pervak", name: "Pervak Wheat Vodka", style: "Wheat vodka", category: "vodka", defaultSize: 700, abv: 40.0, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "ke_khor_original", name: "Khor Original Vodka", style: "Grain vodka", category: "vodka", defaultSize: 1000, abv: 40.0, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "ke_khor_black_gold", name: "Khor Black & Gold Vodka", style: "Flavoured/standard vodka variant", category: "vodka", defaultSize: 1000, abv: 40.0, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "ke_khor_white_gold", name: "Khor White & Gold Vodka", style: "Flavoured/standard vodka variant", category: "vodka", defaultSize: 1000, abv: 40.0, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "ke_white_pearl", name: "White Pearl Vodka", style: "Value vodka", category: "vodka", defaultSize: 750, abv: 40.0, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "ke_supreme_vodka", name: "Supreme Vodka", style: "Value vodka", category: "vodka", defaultSize: 750, abv: 40.0, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "ke_gordons_pink", name: "Gordon's Premium Pink", style: "Strawberry-flavoured gin", category: "gin", defaultSize: 750, abv: 37.5, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "ke_gordons_orange", name: "Gordon's Mediterranean Orange", style: "Orange-flavoured gin", category: "gin", defaultSize: 700, abv: 37.5, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "ke_gordons_lemon", name: "Gordon's Sicilian Lemon", style: "Lemon-flavoured gin", category: "gin", defaultSize: 700, abv: 37.5, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "ke_beefeater_pink", name: "Beefeater Pink", style: "Strawberry-flavoured gin", category: "gin", defaultSize: 750, abv: 37.5, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "ke_roku", name: "Roku Japanese Gin", style: "Japanese craft gin", category: "gin", defaultSize: 700, abv: 43.0, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "ke_tanqueray_rangpur", name: "Tanqueray Rangpur Lime", style: "Citrus gin", category: "gin", defaultSize: 700, abv: 41.3, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "ke_tanqueray_blackcurrant", name: "Tanqueray Blackcurrant Royale", style: "Blackcurrant-flavoured gin", category: "gin", defaultSize: 700, abv: 41.3, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "ke_ko_classic", name: "KO Classic Gin", style: "Kenyan craft gin", category: "gin", defaultSize: 750, abv: 40.0, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "ke_ko_blush", name: "KO Blush Gin", style: "Kenyan pink gin", category: "gin", defaultSize: 750, abv: 40.0, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "ke_kibao_gin", name: "Kibao Gin", style: "Kenyan gin", category: "gin", defaultSize: 750, abv: 40.0, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "ke_bacardi_gold", name: "Bacardi Carta Oro Gold", style: "Gold rum", category: "rum", defaultSize: 750, abv: 40.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_bacardi_oakheart", name: "Bacardi Oakheart", style: "Spiced rum", category: "rum", defaultSize: 750, abv: 35.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_bacardi_limon", name: "Bacardi Limón", style: "Citrus-flavoured rum", category: "rum", defaultSize: 750, abv: 35.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_captain_dark", name: "Captain Morgan Dark Rum", style: "Dark rum", category: "rum", defaultSize: 750, abv: 40.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_captain_white", name: "Captain Morgan White Rum", style: "White rum", category: "rum", defaultSize: 750, abv: 37.5, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_bumbu_xo", name: "Bumbu XO Rum", style: "Aged rum", category: "rum", defaultSize: 700, abv: 40.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_havana_3", name: "Havana Club Añejo 3 Años", style: "Cuban white rum", category: "rum", defaultSize: 700, abv: 40.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_havana_especial", name: "Havana Club Añejo Especial", style: "Cuban gold rum", category: "rum", defaultSize: 700, abv: 40.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_havana_7", name: "Havana Club Añejo 7 Años", style: "Cuban aged rum", category: "rum", defaultSize: 700, abv: 40.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_ron_zacapa", name: "Ron Zacapa Solera 23", style: "Guatemalan aged rum", category: "rum", defaultSize: 750, abv: 40.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_omen_white", name: "Omen White Rum", style: "White rum", category: "rum", defaultSize: 750, abv: 37.5, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_omen_dark", name: "Omen Dark Rum", style: "Dark rum", category: "rum", defaultSize: 750, abv: 37.5, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_old_nick_white", name: "Old Nick Caribbean White Rum", style: "White rum", category: "rum", defaultSize: 700, abv: 37.5, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_old_nick_dark", name: "Old Nick Caribbean Dark Rum", style: "Dark rum", category: "rum", defaultSize: 700, abv: 37.5, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_takamaka_koko", name: "Takamaka Koko Rum", style: "Coconut-infused Seychelles rum", category: "rum", defaultSize: 700, abv: 25.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_wrays_overproof", name: "Wray & Nephew White Overproof", style: "Jamaican overproof rum", category: "rum", defaultSize: 700, abv: 63.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_sagatiba_cachaca", name: "Sagatiba Pura Cachaça", style: "Brazilian sugarcane spirit", category: "rum", defaultSize: 700, abv: 38.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_jose_cuervo_silver", name: "Jose Cuervo Especial Silver", style: "Blanco tequila", category: "tequila", defaultSize: 750, abv: 38.0, color: "#ca8a04", accent: "#eab308", shape: "square", capColor: "#713f12" },
+      { id: "ke_olmeca_dark_chocolate", name: "Olmeca Dark Chocolate", style: "Chocolate-flavoured tequila liqueur", category: "tequila", defaultSize: 750, abv: 20.0, color: "#ca8a04", accent: "#eab308", shape: "square", capColor: "#713f12" },
+      { id: "ke_camino_silver", name: "Camino Real Silver", style: "Blanco tequila", category: "tequila", defaultSize: 750, abv: 35.0, color: "#ca8a04", accent: "#eab308", shape: "square", capColor: "#713f12" },
+      { id: "ke_camino_gold", name: "Camino Real Gold", style: "Gold tequila", category: "tequila", defaultSize: 750, abv: 35.0, color: "#ca8a04", accent: "#eab308", shape: "square", capColor: "#713f12" },
+      { id: "ke_astral_blanco", name: "Astral Tequila Blanco", style: "Blanco tequila", category: "tequila", defaultSize: 750, abv: 38.0, color: "#ca8a04", accent: "#eab308", shape: "square", capColor: "#713f12" },
+      { id: "ke_astral_reposado", name: "Astral Tequila Reposado", style: "Reposado tequila", category: "tequila", defaultSize: 750, abv: 38.0, color: "#ca8a04", accent: "#eab308", shape: "square", capColor: "#713f12" },
+      { id: "ke_martell_cordon_bleu", name: "Martell Cordon Bleu", style: "French cognac", category: "cognac", defaultSize: 700, abv: 40.0, color: "#7c2d12", accent: "#fb923c", shape: "square", capColor: "#431407" },
+      { id: "ke_camus_extra", name: "Camus Extra Elegance", style: "French cognac", category: "cognac", defaultSize: 700, abv: 40.0, color: "#7c2d12", accent: "#fb923c", shape: "square", capColor: "#431407" },
+      { id: "ke_kwv_12", name: "KWV 12 Year Old Brandy", style: "South African brandy", category: "brandy", defaultSize: 750, abv: 38.0, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "ke_st_remy_xo", name: "St-Rémy XO", style: "French brandy", category: "brandy", defaultSize: 750, abv: 40.0, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "ke_jp_chenet", name: "J.P. Chenet Grande Noblesse", style: "French brandy", category: "brandy", defaultSize: 700, abv: 36.0, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "ke_beehive_vsop", name: "Beehive VSOP", style: "Brandy", category: "brandy", defaultSize: 1000, abv: 40.0, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "ke_beehive_honey", name: "Beehive Honey Brandy", style: "Honey-flavoured brandy", category: "brandy", defaultSize: 1000, abv: 42.5, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "ke_bardinet_vsop", name: "Bardinet VSOP", style: "French brandy", category: "brandy", defaultSize: 750, abv: 36.0, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "ke_torres_5", name: "Torres 5 Solera Brandy", style: "Spanish brandy", category: "brandy", defaultSize: 700, abv: 38.0, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "ke_torres_10", name: "Torres 10 Solera Brandy", style: "Spanish brandy", category: "brandy", defaultSize: 700, abv: 38.0, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "ke_kyron", name: "Kyron Premium Brandy", style: "Brandy", category: "brandy", defaultSize: 750, abv: 40.0, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "ke_oude_meester", name: "Oude Meester", style: "South African brandy", category: "brandy", defaultSize: 750, abv: 43.0, color: "#92400e", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "ke_kahlua", name: "Kahlúa", style: "Coffee liqueur", category: "liqueur", defaultSize: 700, abv: 20.0, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "ke_pimms_no1", name: "Pimm's No. 1", style: "Gin-based fruit cup liqueur", category: "liqueur", defaultSize: 750, abv: 25.0, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "ke_drambuie", name: "Drambuie", style: "Scotch whisky liqueur", category: "liqueur", defaultSize: 750, abv: 40.0, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "ke_blue_curacao", name: "Marie Brizard Blue Curaçao", style: "Orange-peel liqueur", category: "liqueur", defaultSize: 700, abv: 23.0, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "ke_zappa_sambuca", name: "Zappa Black Sambuca", style: "Anise-flavoured liqueur", category: "liqueur", defaultSize: 700, abv: 38.0, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "ke_yeni_raki", name: "Yeni Rakı", style: "Turkish anise spirit", category: "liqueur", defaultSize: 700, abv: 45.0, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "ke_konyagi", name: "Konyagi", style: "Tanzanian neutral spirit", category: "rum", defaultSize: 750, abv: 35.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_caribia_cane", name: "Caribia Cane", style: "Cane spirit", category: "rum", defaultSize: 750, abv: 40.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_kenya_king_vodka", name: "Kenya King Vodka", style: "Kenyan vodka", category: "vodka", defaultSize: 750, abv: 40.0, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "ke_people_vodka", name: "People's Vodka", style: "Value vodka", category: "vodka", defaultSize: 750, abv: 40.0, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "ke_kibao_pineapple_rush", name: "Kibao Pineapple Rush", style: "Pineapple-flavoured spirit", category: "vodka", defaultSize: 750, abv: 37.5, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "ke_kenya_cane_lemon_ginger", name: "Kenya Cane Lemon & Ginger", style: "Citrus and ginger cane spirit", category: "rum", defaultSize: 750, abv: 40.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_caribia_flavoured_gin", name: "Caribia Flavoured Gin", style: "Flavoured Kenyan gin", category: "gin", defaultSize: 750, abv: 37.5, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
+      { id: "ke_oak_cask_rum", name: "Oak Cask Rum", style: "Aged-style rum", category: "rum", defaultSize: 700, abv: 40.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_arcadia_rum", name: "Arcadia Rum", style: "Rum", category: "rum", defaultSize: 1000, abv: 37.5, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_new_groove_spiced", name: "New Groove Spiced", style: "Spiced rum", category: "rum", defaultSize: 750, abv: 37.5, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "all_seasons", name: "All Seasons Whisky", style: "Budget Blended Whisky", category: "whisky", defaultSize: 750, abv: 40.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
+      { id: "just_right", name: "Just Right", style: "Smooth Budget Liqueur", category: "liqueur", defaultSize: 250, abv: 20.0, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
+      { id: "captain_muckpit", name: "Captain Muckpit", style: "Flavoured Spiced Spirit", category: "rum", defaultSize: 250, abv: 35.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" }
     ];
 
     // ---------------------------------------------------------
@@ -1118,7 +1401,13 @@
         tequila: { title: 'The Agave Purist', desc: 'Bold highland bottles bought for nights worth remembering.', icon: '🌵' },
         wine: { title: 'The Cellar Regular', desc: 'Uncorking full 750ml vintages with timeless composure.', icon: '🍾' },
         beer: { title: 'The Crate Captain', desc: 'Crisp lager and cider bottles stacked cold for the whole crew.', icon: '🍻' },
-        liqueur: { title: 'The Velvet Host', desc: 'Rich cream and spiced bottles saved for the finest finishes.', icon: '✨' }
+        liqueur: { title: 'The Velvet Host', desc: 'Rich cream and spiced bottles saved for the finest finishes.', icon: '✨' },
+        cognac: { title: 'The Cognac Connoisseur', desc: 'A measured collection of oak-aged French eaux-de-vie.', icon: '🥃' },
+        brandy: { title: 'The Brandy Archivist', desc: 'A taste for aged grape spirits and classic blends.', icon: '🍂' },
+        aperitif: { title: 'The Aperitif Curator', desc: 'Bitter, herbal and fortified aperitifs in the collection.', icon: '🍊' },
+        soju: { title: 'The Soju Explorer', desc: 'A collection of Korean soju, from clean classics to fruit variants.', icon: '🍶' },
+        champagne: { title: 'The Celebration Collector', desc: 'Sparkling bottles saved for standout occasions.', icon: '🥂' },
+        traditional: { title: 'The Heritage Keeper', desc: 'Traditional local brews with a long cultural history.', icon: '🏺' }
       };
 
       const topCat = topBottle ? topBottle.bottle.category : 'whisky';
