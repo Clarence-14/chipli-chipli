@@ -255,11 +255,13 @@
             <button data-filter="wine" onclick="setFilter('wine')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Wine</button>
             <button data-filter="beer" onclick="setFilter('beer')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Beer &amp; Cider</button>
             <button data-filter="liqueur" onclick="setFilter('liqueur')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Liqueur</button>
+            <button data-filter="flavoured_spirit" onclick="setFilter('flavoured_spirit')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Flavoured Spirit</button>
             <button data-filter="cognac" onclick="setFilter('cognac')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Cognac</button>
             <button data-filter="brandy" onclick="setFilter('brandy')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Brandy</button>
             <button data-filter="aperitif" onclick="setFilter('aperitif')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Aperitif &amp; Vermouth</button>
             <button data-filter="soju" onclick="setFilter('soju')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Soju</button>
             <button data-filter="champagne" onclick="setFilter('champagne')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Champagne</button>
+            <button data-filter="rtd" onclick="setFilter('rtd')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">RTD &amp; Canned Cocktails</button>
           </div>
 
           <button onclick="openAddBottleModal()" class="px-3.5 py-1.5 rounded-xl bg-amberGold/15 hover:bg-amberGold/25 border border-amberGold/40 text-amberGold text-xs font-semibold flex items-center gap-1.5 transition">
@@ -296,7 +298,7 @@
 
       <p class="text-center text-xs text-amber-200/40 pt-2">
         Chipli Chipli logs whole bottles &amp; bottle sizes locally in your browser. Please enjoy responsibly.
-        <span class="block mt-1">Catalogue entries reflect brands and variants listed by Kenyan retailers; availability changes. ABV is a reference value—verify the strength printed on your bottle before logging.</span>
+        <span class="block mt-1">Kenya catalogue includes confirmed brand and flavour variants from manufacturer pages, official stores and Kenyan retailers; availability changes and limited editions may be discontinued. ABV and pack sizes are reference defaults—check the exact label and adjust before logging.</span>
       </p>
     </section>
 
@@ -465,11 +467,13 @@
               <option value="wine">Wine</option>
               <option value="beer">Beer &amp; Cider</option>
               <option value="liqueur">Liqueur</option>
+              <option value="flavoured_spirit">Flavoured Spirit</option>
               <option value="cognac">Cognac</option>
               <option value="brandy">Brandy</option>
               <option value="aperitif">Aperitif &amp; Vermouth</option>
               <option value="soju">Soju</option>
               <option value="champagne">Champagne</option>
+              <option value="rtd">RTD &amp; Canned Cocktails</option>
               <option value="traditional">Traditional</option>
             </select>
           </div>
@@ -513,7 +517,7 @@
     const STORAGE_KEY_CUSTOM_BOTTLES = 'chipli_chipli_custom_bottles_v1';
     const STORAGE_KEY_IMGS = 'chipli_chipli_custom_imgs_v1';
 
-    const BOTTLE_SIZES = [200, 250, 275, 330, 350, 360, 375, 500, 700, 720, 750, 1000, 1500, 1750];
+    const BOTTLE_SIZES = [200, 250, 275, 300, 330, 350, 360, 375, 500, 700, 720, 750, 1000, 1500, 1750];
 
     function formatSize(ml) {
       if (ml === 1000) return '1L';
@@ -531,6 +535,8 @@
       wine: 'Wine',
       beer: 'Beer & Cider',
       liqueur: 'Liqueur',
+      flavoured_spirit: 'Flavoured Spirit',
+      rtd: 'RTD & Canned Cocktails',
       cognac: 'Cognac',
       brandy: 'Brandy',
       aperitif: 'Aperitif & Vermouth',
@@ -863,15 +869,34 @@
       { id: "ke_caribia_cane", name: "Caribia Cane", style: "Cane spirit", category: "rum", defaultSize: 750, abv: 40.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
       { id: "ke_kenya_king_vodka", name: "Kenya King Vodka", style: "Kenyan vodka", category: "vodka", defaultSize: 750, abv: 40.0, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
       { id: "ke_people_vodka", name: "People's Vodka", style: "Value vodka", category: "vodka", defaultSize: 750, abv: 40.0, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
-      { id: "ke_kibao_pineapple_rush", name: "Kibao Pineapple Rush", style: "Pineapple-flavoured spirit", category: "vodka", defaultSize: 750, abv: 37.5, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
-      { id: "ke_kenya_cane_lemon_ginger", name: "Kenya Cane Lemon & Ginger", style: "Citrus and ginger cane spirit", category: "rum", defaultSize: 750, abv: 40.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "ke_kibao_pineapple_rush", name: "Kibao Pineapple Rush", style: "Pineapple-flavoured liqueur", category: "liqueur", defaultSize: 750, abv: 35.0, color: "#cbd5e1", accent: "#60a5fa", shape: "tall", capColor: "#1d4ed8" },
+      { id: "ke_kenya_cane_lemon_ginger", name: "Kenya Cane Lemon & Ginger", style: "Kenyan cane spirit with lemon & ginger", category: "flavoured_spirit", defaultSize: 750, abv: 30.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
       { id: "ke_caribia_flavoured_gin", name: "Caribia Flavoured Gin", style: "Flavoured Kenyan gin", category: "gin", defaultSize: 750, abv: 37.5, color: "#065f46", accent: "#34d399", shape: "round", capColor: "#064e3b" },
       { id: "ke_oak_cask_rum", name: "Oak Cask Rum", style: "Aged-style rum", category: "rum", defaultSize: 700, abv: 40.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
       { id: "ke_arcadia_rum", name: "Arcadia Rum", style: "Rum", category: "rum", defaultSize: 1000, abv: 37.5, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
       { id: "ke_new_groove_spiced", name: "New Groove Spiced", style: "Spiced rum", category: "rum", defaultSize: 750, abv: 37.5, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
       { id: "all_seasons", name: "All Seasons Whisky", style: "Budget Blended Whisky", category: "whisky", defaultSize: 750, abv: 40.0, color: "#78350f", accent: "#f59e0b", shape: "square", capColor: "#451a03" },
       { id: "just_right", name: "Just Right", style: "Smooth Budget Liqueur", category: "liqueur", defaultSize: 250, abv: 20.0, color: "#57534e", accent: "#f59e0b", shape: "wine", capColor: "#292524" },
-      { id: "captain_muckpit", name: "Captain Muckpit", style: "Flavoured Spiced Spirit", category: "rum", defaultSize: 250, abv: 35.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" }
+      { id: "captain_muckpit", name: "Captain Muckpit", style: "Flavoured Spiced Spirit", category: "rum", defaultSize: 250, abv: 35.0, color: "#92400e", accent: "#f59e0b", shape: "tall", capColor: "#7f1d1d" },
+      { id: "general_meakins_spiced_golden", name: "General Meakins Spiced Golden Spirit", style: "Kenyan spiced golden flavoured spirit · Check bottle label for ABV", category: "flavoured_spirit", defaultSize: 750, abv: 50.0, color: "#b45309", accent: "#fbbf24", shape: "square", capColor: "#78350f" },
+      { id: "general_meakins_kenyan_coffee", name: "General Meakins Kenyan Coffee", style: "Kenyan coffee-infused spirit / coffee liqueur", category: "liqueur", defaultSize: 1000, abv: 40.0, color: "#451a03", accent: "#d97706", shape: "wine", capColor: "#292524" },
+      { id: "ke_kibao_tropical_breeze", name: "Kibao Tropical Breeze Liqueur", style: "Tropical-flavoured liqueur · KWAL portfolio", category: "liqueur", defaultSize: 750, abv: 30.0, color: "#0f766e", accent: "#2dd4bf", shape: "tall", capColor: "#0f766e" },
+      { id: "ke_ember_pine_poa", name: "Ember Pine Poa", style: "Pineapple & coconut flavoured spirit", category: "flavoured_spirit", defaultSize: 250, abv: 35.0, color: "#b45309", accent: "#fbbf24", shape: "tall", capColor: "#78350f" },
+      { id: "ke_manyatta_original", name: "Manyatta Original Cider", style: "Classic apple cider · Kenyan", category: "rtd", defaultSize: 300, abv: 7.0, color: "#a16207", accent: "#fbbf24", shape: "beer", capColor: "#eab308" },
+      { id: "ke_manyatta_lemon_ginger", name: "Manyatta Lemon & Ginger Cider", style: "Lemon & ginger flavoured cider", category: "rtd", defaultSize: 300, abv: 7.0, color: "#65a30d", accent: "#bef264", shape: "beer", capColor: "#84cc16" },
+      { id: "ke_manyatta_mango_ginger", name: "Manyatta Mango & Ginger Cider", style: "Mango & ginger flavoured cider", category: "rtd", defaultSize: 300, abv: 7.0, color: "#c2410c", accent: "#fb923c", shape: "beer", capColor: "#ea580c" },
+      { id: "ke_manyatta_pineapple_mint", name: "Manyatta Pineapple & Mint Cider", style: "Pineapple & mint flavoured cider", category: "rtd", defaultSize: 330, abv: 7.0, color: "#0f766e", accent: "#5eead4", shape: "beer", capColor: "#0d9488" },
+      { id: "ke_58_classic_gin_tonic", name: "5.8 Classic Gin & Tonic", style: "Ready-to-drink gin & tonic", category: "rtd", defaultSize: 330, abv: 5.0, color: "#065f46", accent: "#34d399", shape: "beer", capColor: "#047857" },
+      { id: "ke_58_very_berry_gin_tonic", name: "5.8 Very Berry Gin & Tonic", style: "Kenyan berry gin & tonic RTD · Check can label for ABV", category: "rtd", defaultSize: 330, abv: 8.0, color: "#9d174d", accent: "#f9a8d4", shape: "beer", capColor: "#be185d" },
+      { id: "ke_58_spiced_orange_gin_tonic", name: "5.8 Spiced Orange Gin & Tonic", style: "Orange & spice gin & tonic RTD · Check can label for ABV", category: "rtd", defaultSize: 330, abv: 8.0, color: "#c2410c", accent: "#fdba74", shape: "beer", capColor: "#ea580c" },
+      { id: "ke_ko_lemon_cello", name: "KO Lemon Cello Canned Cocktail", style: "KO gin-based canned cocktail", category: "rtd", defaultSize: 330, abv: 10.0, color: "#a3a30a", accent: "#bef264", shape: "beer", capColor: "#65a30d" },
+      { id: "ke_ko_mukhombero", name: "KO Mukhombero Canned Cocktail", style: "Limited-edition KO gin cocktail · availability may vary", category: "rtd", defaultSize: 330, abv: 10.0, color: "#0f766e", accent: "#5eead4", shape: "beer", capColor: "#0d9488" },
+      { id: "ke_ko_mocha_toffy", name: "KO Mocha Toffy Canned Cocktail", style: "Limited-edition KO gin cocktail · reported discontinued", category: "rtd", defaultSize: 330, abv: 10.0, color: "#451a03", accent: "#d6a56d", shape: "beer", capColor: "#78350f" },
+      { id: "ke_ko_dry_cider", name: "KO Dry Cider", style: "Kenyan dry apple cider · bottle or can", category: "rtd", defaultSize: 500, abv: 5.0, color: "#65a30d", accent: "#bef264", shape: "beer", capColor: "#4d7c0f" },
+      { id: "ke_snapp_dry_cider", name: "Snapp Dry Cider", style: "Kenyan semi-dry apple cider", category: "rtd", defaultSize: 300, abv: 5.5, color: "#a3a30a", accent: "#fde047", shape: "beer", capColor: "#ca8a04" },
+      { id: "ke_smirnoff_freestyler_mango_passion", name: "Smirnoff Freestyler Mango & Passionfruit", style: "Vodka-based sparkling RTD · 4.5% reference ABV", category: "rtd", defaultSize: 330, abv: 4.5, color: "#c2410c", accent: "#fdba74", shape: "beer", capColor: "#ea580c" },
+      { id: "ke_smirnoff_freestyler_orange_lemon", name: "Smirnoff Freestyler Orange & Lemon", style: "Vodka-based sparkling RTD · 4.5% reference ABV", category: "rtd", defaultSize: 330, abv: 4.5, color: "#a3a30a", accent: "#fde047", shape: "beer", capColor: "#65a30d" },
+      { id: "ke_nairobi_summer", name: "Nairobi Summer Pale Ale", style: "Kenyan pale ale", category: "beer", defaultSize: 300, abv: 5.0, color: "#92400e", accent: "#fbbf24", shape: "beer", capColor: "#78350f" },
     ];
 
     // ---------------------------------------------------------
