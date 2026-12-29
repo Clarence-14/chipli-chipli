@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claro Got Wings? — Red Bull Counter & Wrapped</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Space Grotesk + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#070B14',
+            racingNavy: '#0C1222',
+            neonCrimson: '#E11D48',
+            electricCyan: '#00D4FF',
+            racingGold: '#F5B800',
+          },
+          boxShadow: {
+            glowCrimson: '0 0 25px -5px rgba(225, 29, 72, 0.45)',
+            glowCyan: '0 0 25px -5px rgba(0, 212, 255, 0.4)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #070B14;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0, 212, 255, 0.14), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(225, 29, 72, 0.10), transparent),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      color: #F8FAFC;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism utility */
+    .glass {
+      background: rgba(12, 18, 34, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(18, 27, 48, 0.85), rgba(9, 14, 26, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-color, rgba(0, 212, 255, 0.5));
+      box-shadow: 0 12px 32px -12px var(--accent-glow, rgba(0, 212, 255, 0.28));
+    }
+
+    /* Can subtle float on hover */
+    .glass-card:hover .can-svg-wrap {
+      transform: translateY(-6px) rotate(-2deg) scale(1.04);
+    }
+    .can-svg-wrap {
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Pop animation when logged */
+    @keyframes canPop {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.18) rotate(-4deg); }
+      60% { transform: scale(0.95) rotate(2deg); }
+      100% { transform: scale(1); }
+    }
+    .animate-can-pop {
+      animation: canPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 var(--accent-glow, rgba(225, 29, 72, 0.7)); }
+      100% { box-shadow: 0 0 0 18px rgba(225, 29, 72, 0); }
+    }
+    .animate-pulse-ring {
+      animation: pulseRing 0.5s ease-out;
+    }
+
+    /* Wrapped slide transition */
+    @keyframes slideEnter {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .slide-enter {
+      animation: slideEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Animated bar fill */
+    @keyframes growBar {
+      from { width: 0%; }
+    }
+    .bar-fill {
+      animation: growBar 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #070B14; }
+    ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-neonCrimson selection:text-white">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 glass border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-neonCrimson via-rose-600 to-electricCyan p-[1.5px] shadow-glowCrimson">
+          <div class="w-full h-full rounded-[10px] bg-obsidian flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="#E11D48" stroke="#F8FAFC" stroke-width="1.4"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight leading-none flex items-center gap-2">
+            Claro Got Wings?
+            <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded bg-white/10 text-electricCyan border border-electricCyan/30">2026</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 leading-none mt-0.5">Red Bull Counter &amp; Wrapped</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <nav class="flex items-center bg-slate-900/80 p-1 rounded-xl border border-white/10">
+        <button id="tab-tracker" onclick="switchView('tracker')" class="px-3.5 sm:px-5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-white text-obsidian shadow">
+          Tracker
+        </button>
+        <button id="tab-wrapped" onclick="switchView('wrapped')" class="px-3.5 sm:px-5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-white flex items-center gap-1.5">
+          <span>Wrapped</span>
+          <span class="w-2 h-2 rounded-full bg-neonCrimson animate-pulse"></span>
+        </button>
+      </nav>
+
+      <!-- Settings / Data Button -->
+      <button onclick="openSettingsModal()" class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 text-xs font-medium flex items-center gap-2 transition" title="Settings & Data">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span class="hidden sm:inline">Data</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== TRACKER VIEW ==================== -->
+    <section id="view-tracker" class="space-y-6">
+
+      <!-- Live Top Dashboard Bar -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Stat 1: Total Cans -->
+        <div class="glass rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+          <div class="absolute -right-4 -top-4 w-20 h-20 rounded-full bg-neonCrimson/15 blur-xl"></div>
+          <div class="flex items-center justify-between">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">This Month</p>
+            <span id="stat-alltime-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/5 text-slate-300">All-time: 0</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="stat-month-cans" class="font-display text-3xl sm:text-4xl font-bold text-white">0</span>
+            <span class="text-xs text-slate-400">cans</span>
+          </div>
+        </div>
+
+        <!-- Stat 2: Caffeine -->
+        <div class="glass rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+          <div class="absolute -right-4 -top-4 w-20 h-20 rounded-full bg-electricCyan/15 blur-xl"></div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Caffeine (Month)</p>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="stat-month-caffeine" class="font-display text-3xl sm:text-4xl font-bold text-electricCyan">0</span>
+            <span class="text-xs text-slate-400">mg</span>
+          </div>
+          <p id="stat-espresso-eq" class="text-[11px] text-slate-500 mt-1">≈ 0.0 espresso shots</p>
+        </div>
+
+        <!-- Stat 3: Volume -->
+        <div class="glass rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+          <div class="absolute -right-4 -top-4 w-20 h-20 rounded-full bg-racingGold/15 blur-xl"></div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Volume (Month)</p>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="stat-month-volume" class="font-display text-3xl sm:text-4xl font-bold text-racingGold">0.00</span>
+            <span class="text-xs text-slate-400">Liters</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">Standard 250 ml cans</p>
+        </div>
+
+        <!-- Stat 4: Streak & Undo -->
+        <div class="glass rounded-2xl p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Daily Streak</p>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="stat-streak" class="font-display text-3xl sm:text-4xl font-bold text-emerald-400">0</span>
+              <span class="text-xs text-slate-400">days</span>
+            </div>
+          </div>
+          <button onclick="undoLastLog()" id="btn-undo" class="mt-2 w-full py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-slate-300 flex items-center justify-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            Undo Last Log
+          </button>
+        </div>
+      </div>
+
+      <!-- Controls Bar: Filters, Search, Custom Date -->
+      <div class="glass rounded-2xl p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Category Pills -->
+        <div class="flex flex-wrap items-center gap-2" id="filter-pills">
+          <button data-filter="all" onclick="setFilter('all')" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-electricCyan text-obsidian shadow transition">All (14)</button>
+          <button data-filter="classic" onclick="setFilter('classic')" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10 transition">Classics</button>
+          <button data-filter="edition" onclick="setFilter('edition')" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10 transition">Editions</button>
+          <button data-filter="seasonal" onclick="setFilter('seasonal')" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10 transition">2026 Seasonals</button>
+        </div>
+
+        <!-- Search + Custom Date Toggle -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <!-- Search -->
+          <div class="relative flex-1 sm:w-48">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="search-input" type="text" placeholder="Search flavors..." oninput="renderFlavorGrid()" class="w-full pl-9 pr-3 py-1.5 rounded-xl bg-obsidian/80 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-electricCyan transition" />
+          </div>
+
+          <!-- Custom Date Toggle -->
+          <div class="flex items-center gap-2 bg-obsidian/80 border border-white/10 rounded-xl px-2.5 py-1">
+            <label class="flex items-center gap-1.5 text-[11px] font-medium text-slate-300 cursor-pointer whitespace-nowrap">
+              <input id="custom-date-toggle" type="checkbox" onchange="toggleCustomDate()" class="accent-neonCrimson rounded" />
+              Backfill Date
+            </label>
+            <input id="custom-date-input" type="date" class="hidden bg-transparent text-xs text-electricCyan focus:outline-none border-l border-white/10 pl-2" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Flavor Grid -->
+      <div id="flavor-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <!-- Cards rendered by JS -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="empty-search" class="hidden text-center py-12 glass rounded-2xl">
+        <p class="text-slate-400 text-sm">No flavors match your search. Try another keyword!</p>
+      </div>
+
+      <!-- Subtle Tip Footer -->
+      <div class="text-center text-xs text-slate-500 pt-2">
+        Tip: Click the small image icon on any flavor card to swap in your own PNG/image URL. All data saves automatically to your browser's <code class="text-slate-400">localStorage</code>.
+      </div>
+    </section>
+
+    <!-- ==================== WRAPPED VIEW ==================== -->
+    <section id="view-wrapped" class="hidden space-y-6">
+
+      <!-- Wrapped Header Controls -->
+      <div class="glass rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <!-- Mode Toggle: Monthly vs Yearly -->
+          <div class="flex bg-obsidian/90 p-1 rounded-xl border border-white/10">
+            <button id="wrapped-mode-monthly" onclick="setWrappedMode('monthly')" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-neonCrimson text-white shadow transition">
+              Monthly Wrapped
+            </button>
+            <button id="wrapped-mode-yearly" onclick="setWrappedMode('yearly')" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">
+              Yearly Wrapped
+            </button>
+          </div>
+        </div>
+
+        <!-- Period Selectors -->
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="wrapped-month-select" onchange="renderWrapped()" class="px-3 py-1.5 rounded-xl bg-obsidian border border-white/15 text-xs font-medium text-white focus:outline-none focus:border-electricCyan">
+          </select>
+          <select id="wrapped-year-select" onchange="renderWrapped()" class="px-3 py-1.5 rounded-xl bg-obsidian border border-white/15 text-xs font-medium text-white focus:outline-none focus:border-electricCyan">
+          </select>
+
+          <button id="btn-toggle-grid" onclick="toggleWrappedGrid()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span id="grid-toggle-label">Grid View</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty Period Prompt -->
+      <div id="wrapped-empty" class="hidden glass rounded-3xl p-10 text-center max-w-xl mx-auto">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-white/5 flex items-center justify-center mb-4">
+          <svg class="w-8 h-8 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <h3 class="font-display text-xl font-bold text-white">No cans logged in this period</h3>
+        <p class="text-sm text-slate-400 mt-2">Log some Red Bulls in the Tracker, or load realistic 2026 demo data to experience your Wrapped right now!</p>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <button onclick="switchView('tracker')" class="px-5 py-2 rounded-xl bg-white text-obsidian text-xs font-bold hover:bg-slate-200 transition">Go to Tracker</button>
+          <button onclick="loadDemoData()" class="px-5 py-2 rounded-xl bg-neonCrimson text-white text-xs font-bold hover:bg-rose-600 shadow-glowCrimson transition">Load 2026 Demo Data</button>
+        </div>
+      </div>
+
+      <!-- STORY DECK VIEW -->
+      <div id="wrapped-story-wrapper" class="max-w-lg mx-auto">
+        <!-- Story Container -->
+        <div class="relative rounded-3xl overflow-hidden border border-white/15 shadow-2xl bg-obsidian min-h-[600px] flex flex-col">
+          <!-- Progress Bars -->
+          <div id="story-progress" class="absolute top-3 left-3 right-3 z-20 flex gap-1.5"></div>
+
+          <!-- Navigation Arrows (Desktop Side / Mobile Overlay) -->
+          <button onclick="prevSlide()" class="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/40 hover:bg-black/70 border border-white/15 text-white flex items-center justify-center backdrop-blur transition" title="Previous (Left Arrow)">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button onclick="nextSlide()" class="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/40 hover:bg-black/70 border border-white/15 text-white flex items-center justify-center backdrop-blur transition" title="Next (Right Arrow)">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+
+          <!-- Slide Content Area -->
+          <div id="story-slide-content" class="flex-1 flex flex-col p-6 pt-10 relative">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+        <p class="text-center text-[11px] text-slate-500 mt-3">Use ← → arrow keys or click the buttons to navigate slides</p>
+      </div>
+
+      <!-- GRID SUMMARY VIEW -->
+      <div id="wrapped-grid-wrapper" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated with mini slide cards -->
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==================== SETTINGS / DATA MODAL ==================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card rounded-3xl w-full max-w-md p-6 border border-white/15 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-xl font-bold text-white">Settings &amp; Data</h2>
+          <p class="text-xs text-slate-400">Stored locally in your browser</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-2.5">
+        <button onclick="exportJSON()" class="w-full py-3 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-between text-sm font-medium text-white transition">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-electricCyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export JSON Backup
+          </span>
+          <span class="text-[11px] text-slate-400">.json</span>
+        </button>
+
+        <label class="w-full py-3 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-between text-sm font-medium text-white transition cursor-pointer">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import JSON Backup
+          </span>
+          <span class="text-[11px] text-slate-400">Restore</span>
+          <input type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
+        </label>
+
+        <button onclick="loadDemoData(); closeSettingsModal();" class="w-full py-3 px-4 rounded-xl bg-electricCyan/10 hover:bg-electricCyan/20 border border-electricCyan/30 flex items-center justify-between text-sm font-semibold text-electricCyan transition">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            Load 2026 Demo Data
+          </span>
+          <span class="text-[11px]">Preview</span>
+        </button>
+
+        <button onclick="resetAllData()" class="w-full py-3 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 flex items-center justify-between text-sm font-semibold text-rose-400 transition">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            Clear All Data
+          </span>
+          <span class="text-[11px]">Danger</span>
+        </button>
+      </div>
+
+      <div class="pt-2 border-t border-white/10 text-[11px] text-slate-400 flex justify-between">
+        <span>Total stored logs: <strong id="modal-log-count" class="text-white">0</strong></span>
+        <span>v1.0 • GitHub Pages Ready</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM IMAGE URL MODAL ==================== -->
+  <div id="custom-img-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card rounded-3xl w-full max-w-sm p-5 border border-white/15 shadow-2xl space-y-4">
+      <h3 class="font-display text-lg font-bold text-white">Custom Can Image</h3>
+      <p class="text-xs text-slate-400">Paste an image URL (e.g. a local <code class="text-slate-300">images/original.png</code> in your GitHub repo) to replace the built-in SVG can for <strong id="custom-img-flavor-name" class="text-white"></strong>.</p>
+      <input id="custom-img-url-input" type="text" placeholder="https://... or images/can.png" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/15 text-xs text-white focus:outline-none focus:border-electricCyan" />
+      <div class="flex justify-end gap-2">
+        <button onclick="clearCustomImage()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-slate-300 transition">Use Default SVG</button>
+        <button onclick="closeCustomImgModal()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-slate-300 transition">Cancel</button>
+        <button onclick="saveCustomImage()" class="px-4 py-1.5 rounded-xl bg-electricCyan text-obsidian text-xs font-bold hover:bg-cyan-300 transition">Save</button>
+      </div>
+    </div>
+  </div>
+
+    const STORAGE_KEY_LOGS = 'claro_got_wings_logs_v1';
+    const STORAGE_KEY_IMGS = 'claro_got_wings_custom_imgs_v1';
+
+    // ---------------------------------------------------------
+    // 1. FLAVOR CATALOG (2026 LINEUP)
+    // ---------------------------------------------------------
+    const FLAVORS = [
+      {
+        id: 'original',
+        name: 'Original',
+        edition: 'Energy Drink',
+        note: 'Classic crisp energy taste',
+        category: 'classic',
+        caffeine: 80,
+        accent: '#0066FF',
+        glow: 'rgba(0, 102, 255, 0.45)',
+        canPrimary: '#0A2C7A',
+        canSecondary: '#CBD5E1',
+        canBand: '#E11D48',
+        canText: '#FFFFFF',
+        split: true,
+        badge: 'OG'
+      },
+      {
+        id: 'sugarfree',
+        name: 'Sugarfree',
+        edition: 'Light Blue Edition',
+        note: 'Zero sugar, classic wings',
+        category: 'classic',
+        caffeine: 80,
+        accent: '#38BDF8',
+        glow: 'rgba(56, 189, 248, 0.4)',
+        canPrimary: '#1D8FE1',
+        canSecondary: '#E2E8F0',
+        canBand: '#0284C7',
+        canText: '#FFFFFF',
+        split: true,
+        badge: '0g Sugar'
+      },
+      {
+        id: 'zero',
+        name: 'Red Bull Zero',
+        edition: 'Matte Cyan & Black',
+        note: 'Smooth zero-calorie kick',
+        category: 'classic',
+        caffeine: 80,
+        accent: '#06B6D4',
+        glow: 'rgba(6, 182, 212, 0.4)',
+        canPrimary: '#0F172A',
+        canSecondary: '#22D3EE',
+        canBand: '#06B6D4',
+        canText: '#22D3EE',
+        split: true,
+        badge: 'ZERO'
+      },
+      {
+        id: 'watermelon',
+        name: 'Watermelon',
+        edition: 'Red Edition',
+        note: 'Juicy summer watermelon',
+        category: 'edition',
+        caffeine: 80,
+        accent: '#E11D48',
+        glow: 'rgba(225, 29, 72, 0.45)',
+        canPrimary: '#BE123C',
+        canSecondary: '#F43F5E',
+        canBand: '#FFE4E6',
+        canText: '#FFFFFF',
+        split: false
+      },
+      {
+        id: 'tropical',
+        name: 'Tropical',
+        edition: 'Yellow Edition',
+        note: 'Exotic pineapple & citrus',
+        category: 'edition',
+        caffeine: 80,
+        accent: '#FACC15',
+        glow: 'rgba(250, 204, 21, 0.4)',
+        canPrimary: '#EAB308',
+        canSecondary: '#FEF08A',
+        canBand: '#854D0E',
+        canText: '#1E293B',
+        split: false
+      },
+      {
+        id: 'juneberry',
+        name: 'Juneberry',
+        edition: 'Sea Blue Edition',
+        note: 'Deep berry & bright finish',
+        category: 'edition',
+        caffeine: 80,
+        accent: '#0284C7',
+        glow: 'rgba(2, 132, 199, 0.45)',
+        canPrimary: '#075985',
+        canSecondary: '#0EA5E9',
+        canBand: '#E0F2FE',
+        canText: '#FFFFFF',
+        split: false
+      },
+      {
+        id: 'coconut',
+        name: 'Coconut & Berry',
+        edition: 'Coconut Edition',
+        note: 'Crisp coconut & wild berry',
+        category: 'edition',
+        caffeine: 80,
+        accent: '#E2E8F0',
+        glow: 'rgba(226, 232, 240, 0.35)',
+        canPrimary: '#F1F5F9',
+        canSecondary: '#CBD5E1',
+        canBand: '#1D4ED8',
+        canText: '#0F172A',
+        split: false
+      },
+      {
+        id: 'amber',
+        name: 'Strawberry Apricot',
+        edition: 'Amber Edition',
+        note: 'Sweet strawberry & apricot',
+        category: 'edition',
+        caffeine: 80,
+        accent: '#F97316',
+        glow: 'rgba(249, 115, 22, 0.45)',
+        canPrimary: '#EA580C',
+        canSecondary: '#FDBA74',
+        canBand: '#FFF7ED',
+        canText: '#FFFFFF',
+        split: false
+      },
+      {
+        id: 'whitepeach',
+        name: 'White Peach',
+        edition: 'Peach Edition • 2026',
+        note: 'Velvety sweet white peach',
+        category: 'edition',
+        caffeine: 80,
+        accent: '#FB7185',
+        glow: 'rgba(251, 113, 133, 0.45)',
+        canPrimary: '#F48498',
+        canSecondary: '#FCD5CE',
+        canBand: '#FFFFFF',
+        canText: '#FFFFFF',
+        split: false,
+        badge: '2026'
+      },
+      {
+        id: 'icedvanilla',
+        name: 'Iced Vanilla Berry',
+        edition: 'Iced Edition • 2026',
+        note: 'Chilled berry & vanilla swirl',
+        category: 'edition',
+        caffeine: 80,
+        accent: '#7DD3FC',
+        glow: 'rgba(125, 211, 252, 0.45)',
+        canPrimary: '#38BDF8',
+        canSecondary: '#E0F2FE',
+        canBand: '#0369A1',
+        canText: '#FFFFFF',
+        split: false,
+        badge: '2026'
+      },
+      {
+        id: 'fujiapple',
+        name: 'Fuji Apple & Ginger',
+        edition: 'Apple Edition • 2026',
+        note: 'Crisp apple with spicy ginger',
+        category: 'edition',
+        caffeine: 80,
+        accent: '#EF4444',
+        glow: 'rgba(239, 68, 68, 0.45)',
+        canPrimary: '#DC2626',
+        canSecondary: '#F59E0B',
+        canBand: '#FEF3C7',
+        canText: '#FFFFFF',
+        split: false,
+        badge: '2026'
+      },
+      {
+        id: 'sudachilime',
+        name: 'Sudachi Lime',
+        edition: 'Summer Edition 2026',
+        note: 'Zesty Japanese citrus lime',
+        category: 'seasonal',
+        caffeine: 80,
+        accent: '#84CC16',
+        glow: 'rgba(132, 204, 22, 0.45)',
+        canPrimary: '#65A30D',
+        canSecondary: '#BEF264',
+        canBand: '#ECFCCB',
+        canText: '#FFFFFF',
+        split: false,
+        badge: 'SUMMER'
+      },
+      {
+        id: 'cherrysakura',
+        name: 'Cherry Sakura',
+        edition: 'Spring Edition 2026',
+        note: 'Floral cherry blossom burst',
+        category: 'seasonal',
+        caffeine: 80,
+        accent: '#F43F5E',
+        glow: 'rgba(244, 63, 94, 0.45)',
+        canPrimary: '#FFF1F2',
+        canSecondary: '#FB7185',
+        canBand: '#E11D48',
+        canText: '#9F1239',
+        split: false,
+        badge: 'SPRING'
+      },
+      {
+        id: 'pistachioberry',
+        name: 'Pistachio & Berries',
+        edition: 'Winter Edition 2026',
+        note: 'Rich pistachio & dark berry',
+        category: 'seasonal',
+        caffeine: 80,
+        accent: '#10B981',
+        glow: 'rgba(16, 185, 129, 0.45)',
+        canPrimary: '#065F46',
+        canSecondary: '#34D399',
+        canBand: '#D1FAE5',
+        canText: '#FFFFFF',
+        split: false,
+        badge: 'WINTER'
+      }
+    ];
+
+    const MONTH_NAMES = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    const STORAGE_KEY_LOGS = 'bulltrack_logs_v1';
+    const STORAGE_KEY_IMGS = 'bulltrack_custom_imgs_v1';
+
+    // ---------------------------------------------------------
+    // 2. STATE MANAGEMENT
+    // ---------------------------------------------------------
+    let logs = [];
+    let customImages = {};
+    let activeFilter = 'all';
+    let wrappedMode = 'monthly';
+    let currentSlide = 0;
+    let isWrappedGrid = false;
+    let activeCustomImgFlavorId = null;
+
+    function loadState() {
+      try {
+        const rawLogs = localStorage.getItem(STORAGE_KEY_LOGS);
+        logs = rawLogs ? JSON.parse(rawLogs) : [];
+        const rawImgs = localStorage.getItem(STORAGE_KEY_IMGS);
+        customImages = rawImgs ? JSON.parse(rawImgs) : {};
+      } catch (e) {
+        logs = [];
+        customImages = {};
+      }
+    }
+
+    function saveLogs() {
+      localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
+    }
+
+    function saveCustomImages() {
+      localStorage.setItem(STORAGE_KEY_IMGS, JSON.stringify(customImages));
+    }
+
+    function getFlavor(id) {
+      return FLAVORS.find(f => f.id === id) || FLAVORS[0];
+    }
+
+    // ---------------------------------------------------------
+    // 3. CUSTOM INLINE SVG CAN RENDERER
+    // ---------------------------------------------------------
+    function renderCanVisual(flavor, sizeClass = 'w-20 h-32') {
+      const customUrl = customImages[flavor.id];
+      if (customUrl) {
+        return `<img src="${customUrl}" alt="${flavor.name}" class="${sizeClass} object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.6)]" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />` +
+               `<div style="display:none">${buildCanSVG(flavor, sizeClass)}</div>`;
+      }
+      return buildCanSVG(flavor, sizeClass);
+    }
+
+    function buildCanSVG(f, sizeClass) {
+      const uid = `can-${f.id}-${Math.random().toString(36).slice(2, 7)}`;
+      const splitLayer = f.split ? `
+        <path d="M18,22 L82,22 L82,162 L18,162 Z" fill="${f.canSecondary}"/>
+        <polygon points="18,22 82,22 18,104" fill="${f.canPrimary}"/>
+        <polygon points="82,78 82,162 18,162" fill="${f.canPrimary}"/>
+        <line x1="18" y1="104" x2="82" y2="78" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+      ` : `
+        <rect x="18" y="22" width="64" height="140" fill="url(#${uid}-body)"/>
+      `;
+
+      return `
+        <svg viewBox="0 0 100 180" class="${sizeClass} drop-shadow-[0_14px_22px_rgba(0,0,0,0.65)] select-none" aria-label="${f.name} can">
+          <defs>
+            <linearGradient id="${uid}-body" x1="0" y1="0" x2="1" y2="0.8">
+              <stop offset="0%" stop-color="${f.canPrimary}"/>
+              <stop offset="55%" stop-color="${f.canPrimary}"/>
+              <stop offset="100%" stop-color="${f.canSecondary}"/>
+            </linearGradient>
+            <linearGradient id="${uid}-shine" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#000" stop-opacity="0.35"/>
+              <stop offset="22%" stop-color="#fff" stop-opacity="0.42"/>
+              <stop offset="38%" stop-color="#fff" stop-opacity="0.08"/>
+              <stop offset="78%" stop-color="#000" stop-opacity="0.1"/>
+              <stop offset="100%" stop-color="#000" stop-opacity="0.48"/>
+            </linearGradient>
+            <linearGradient id="${uid}-rim" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#64748B"/>
+              <stop offset="35%" stop-color="#F8FAFC"/>
+              <stop offset="70%" stop-color="#94A3B8"/>
+              <stop offset="100%" stop-color="#475569"/>
+            </linearGradient>
+            <clipPath id="${uid}-clip">
+              <rect x="18" y="22" width="64" height="140" rx="4"/>
+            </clipPath>
+          </defs>
+
+          <!-- Top metallic neck & pull tab -->
+          <path d="M22,22 L28,12 L72,12 L78,22 Z" fill="url(#${uid}-rim)"/>
+          <ellipse cx="50" cy="12" rx="22" ry="4.5" fill="url(#${uid}-rim)" stroke="#475569" stroke-width="0.6"/>
+          <ellipse cx="50" cy="12" rx="18" ry="3" fill="#1E293B" opacity="0.5"/>
+          <rect x="46" y="10" width="8" height="4" rx="1.5" fill="#E2E8F0" stroke="#64748B" stroke-width="0.5"/>
+
+          <!-- Can Body -->
+          <g clip-path="url(#${uid}-clip)">
+            ${splitLayer}
+            <!-- Accent band -->
+            <rect x="18" y="126" width="64" height="4" fill="${f.canBand}" opacity="0.9"/>
+            <!-- Minimalist energy sun & twin bull emblem -->
+            <circle cx="50" cy="70" r="11" fill="#FACC15" opacity="0.92"/>
+            <path d="M35 72 L46 66 L44 74 Z" fill="#E11D48"/>
+            <path d="M65 72 L54 66 L56 74 Z" fill="#E11D48"/>
+            <!-- Brand label -->
+            <text x="50" y="96" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="11.5" fill="${f.canText}" letter-spacing="0.4">RED BULL</text>
+            <text x="50" y="110" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="5.6" fill="${f.canText}" opacity="0.9">${escapeXml(f.name.toUpperCase().slice(0, 15))}</text>
+            <text x="50" y="148" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="4.8" fill="${f.canText}" opacity="0.75">250 ml • 80 mg</text>
+            <!-- Metallic cylindrical reflection overlay -->
+            <rect x="18" y="22" width="64" height="140" fill="url(#${uid}-shine)"/>
+          </g>
+
+          <!-- Bottom rim -->
+          <path d="M18,160 Q50,170 82,160 L78,167 Q50,174 22,167 Z" fill="url(#${uid}-rim)"/>
+        </svg>
+      `;
+    }
+
+    function escapeXml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // ---------------------------------------------------------
+    // 4. LOGGING & STATS
+    // ---------------------------------------------------------
+    function getSelectedLogTimestamp() {
+      const toggle = document.getElementById('custom-date-toggle');
+      const input = document.getElementById('custom-date-input');
+      if (toggle.checked && input.value) {
+        const [y, m, d] = input.value.split('-').map(Number);
+        const now = new Date();
+        return new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds()).getTime();
+      }
+      return Date.now();
+    }
+
+    function addCan(flavorId, cardBtn) {
+      const flavor = getFlavor(flavorId);
+      const entry = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        flavorId,
+        timestamp: getSelectedLogTimestamp()
+      };
+      logs.push(entry);
+      saveLogs();
+      updateDashboard();
+      renderFlavorGrid();
+
+      // Celebrate with confetti & toast
+      spawnConfetti(flavor.accent);
+      showToast(`+1 ${flavor.name} logged!`, flavor.accent);
+
+      // Animate specific card can
+      setTimeout(() => {
+        const wrap = document.getElementById(`can-wrap-${flavorId}`);
+        if (wrap) {
+          wrap.classList.remove('animate-can-pop');
+          void wrap.offsetWidth;
+          wrap.classList.add('animate-can-pop');
+        }
+      }, 10);
+    }
+
+    function removeCan(flavorId) {
+      const now = new Date();
+      const targetYear = now.getFullYear();
+      const targetMonth = now.getMonth();
+
+      // Remove most recent log for this flavor in current month (fallback: any)
+      let idx = -1;
+      for (let i = logs.length - 1; i >= 0; i--) {
+        const d = new Date(logs[i].timestamp);
+        if (logs[i].flavorId === flavorId && d.getFullYear() === targetYear && d.getMonth() === targetMonth) {
+          idx = i;
+          break;
+        }
+      }
+      if (idx === -1) {
+        for (let i = logs.length - 1; i >= 0; i--) {
+          if (logs[i].flavorId === flavorId) {
+            idx = i;
+            break;
+          }
+        }
+      }
+      if (idx !== -1) {
+        const flavor = getFlavor(flavorId);
+        logs.splice(idx, 1);
+        saveLogs();
+        updateDashboard();
+        renderFlavorGrid();
+        showToast(`Removed 1 ${flavor.name}`, '#94A3B8');
+      }
+    }
+
+    function undoLastLog() {
+      if (logs.length === 0) return;
+      const last = logs.pop();
+      saveLogs();
+      updateDashboard();
+      renderFlavorGrid();
+      showToast(`Undid ${getFlavor(last.flavorId).name}`, '#94A3B8');
+    }
+
+    function getCurrentMonthLogs() {
+      const now = new Date();
+      return logs.filter(l => {
+        const d = new Date(l.timestamp);
+        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+      });
+    }
+
+    function calculateStreak(entries) {
+      if (entries.length === 0) return 0;
+      const days = new Set(entries.map(e => {
+        const d = new Date(e.timestamp);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }));
+      const sorted = Array.from(days).sort().reverse();
+      let streak = 0;
+      let cursor = new Date();
+      cursor.setHours(0, 0, 0, 0);
+
+      // Allow streak starting today or yesterday
+      const todayKey = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+      if (!days.has(todayKey)) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      while (true) {
+        const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+        if (days.has(key)) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function calculateLongestStreak(entries) {
+      if (entries.length === 0) return 0;
+      const uniqueDates = Array.from(new Set(entries.map(e => {
+        const d = new Date(e.timestamp);
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      }))).sort((a, b) => a - b);
+
+      let maxStreak = 1;
+      let cur = 1;
+      for (let i = 1; i < uniqueDates.length; i++) {
+        const diffDays = Math.round((uniqueDates[i] - uniqueDates[i - 1]) / 86400000);
+        if (diffDays === 1) {
+          cur++;
+          maxStreak = Math.max(maxStreak, cur);
+        } else {
+          cur = 1;
+        }
+      }
+      return maxStreak;
+    }
+
+    function updateDashboard() {
+      const monthLogs = getCurrentMonthLogs();
+      const count = monthLogs.length;
+      const caffeine = count * 80;
+      const volume = (count * 0.25).toFixed(2);
+      const espresso = (caffeine / 63).toFixed(1);
+      const streak = calculateStreak(logs);
+
+      document.getElementById('stat-month-cans').textContent = count;
+      document.getElementById('stat-alltime-badge').textContent = `All-time: ${logs.length}`;
+      document.getElementById('stat-month-caffeine').textContent = caffeine.toLocaleString();
+      document.getElementById('stat-espresso-eq').textContent = `≈ ${espresso} espresso shots`;
+      document.getElementById('stat-month-volume').textContent = volume;
+      document.getElementById('stat-streak').textContent = streak;
+      document.getElementById('btn-undo').disabled = logs.length === 0;
+      document.getElementById('modal-log-count').textContent = logs.length;
+    }
+
+    // ---------------------------------------------------------
+    // 5. RENDER FLAVOR GRID
+    // ---------------------------------------------------------
+    function setFilter(filter) {
+      activeFilter = filter;
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        if (btn.dataset.filter === filter) {
+          btn.className = 'filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-electricCyan text-obsidian shadow transition';
+        } else {
+          btn.className = 'filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-slate-300 hover:bg-white/10 transition';
+        }
+      });
+      renderFlavorGrid();
+    }
+
+    function toggleCustomDate() {
+      const toggle = document.getElementById('custom-date-toggle');
+      const input = document.getElementById('custom-date-input');
+      if (toggle.checked) {
+        input.classList.remove('hidden');
+        if (!input.value) {
+          input.value = new Date().toISOString().split('T')[0];
+        }
+      } else {
+        input.classList.add('hidden');
+      }
+    }
+
+    function renderFlavorGrid() {
+      const grid = document.getElementById('flavor-grid');
+      const empty = document.getElementById('empty-search');
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const monthLogs = getCurrentMonthLogs();
+
+      const counts = {};
+      monthLogs.forEach(l => {
+        counts[l.flavorId] = (counts[l.flavorId] || 0) + 1;
+      });
+
+      const filtered = FLAVORS.filter(f => {
+        const matchesCat = activeFilter === 'all' || f.category === activeFilter;
+        const matchesQuery = !query ||
+          f.name.toLowerCase().includes(query) ||
+          f.edition.toLowerCase().includes(query) ||
+          f.note.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(f => {
+        const cnt = counts[f.id] || 0;
+        const badgeHtml = f.badge
+          ? `<span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-white/10 text-white border border-white/15">${f.badge}</span>`
+          : '';
+        return `
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-between relative group" style="--accent-color: ${f.accent}; --accent-glow: ${f.glow};">
+            <!-- Top Row: Badge & Custom Image button -->
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">${f.edition}</span>
+                ${badgeHtml}
+              </div>
+              <button onclick="openCustomImgModal('${f.id}')" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white opacity-60 group-hover:opacity-100 transition" title="Swap custom image URL">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+              </button>
+            </div>
+
+            <!-- Can Centerpiece -->
+            <div class="flex items-center gap-3 my-2">
+              <div id="can-wrap-${f.id}" class="can-svg-wrap shrink-0 flex items-center justify-center w-20 h-32">
+                ${renderCanVisual(f, 'w-20 h-32')}
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="font-display font-bold text-lg text-white leading-tight truncate">${f.name}</h3>
+                <p class="text-xs text-slate-400 mt-1 line-clamp-2">${f.note}</p>
+                <div class="mt-2.5 flex items-center gap-2">
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-obsidian border border-white/10 text-slate-300">80 mg • 250 ml</span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-1.5">
+                  <span class="font-display text-2xl font-bold" style="color: ${cnt > 0 ? f.accent : '#64748B'}">${cnt}</span>
+                  <span class="text-[11px] text-slate-500">this month</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2 mt-2">
+              <button onclick="removeCan('${f.id}')" class="w-11 h-10 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white font-bold text-lg flex items-center justify-center transition disabled:opacity-30" ${cnt === 0 ? 'disabled' : ''} title="Remove 1">
+                −
+              </button>
+              <button onclick="addCan('${f.id}', this)" class="flex-1 h-10 rounded-xl font-display font-bold text-sm text-white flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition" style="background: linear-gradient(135deg, ${f.accent}, #0F172A 180%); border: 1px solid rgba(255,255,255,0.2);">
+                <span>+1</span>
+                <span class="text-xs font-normal opacity-85">Log Can</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------------------------------------------------------
+    // 6. VIEW SWITCHING & WRAPPED CONTROLS
+    // ---------------------------------------------------------
+    function switchView(view) {
+      const tracker = document.getElementById('view-tracker');
+      const wrapped = document.getElementById('view-wrapped');
+      const tabT = document.getElementById('tab-tracker');
+      const tabW = document.getElementById('tab-wrapped');
+
+      if (view === 'tracker') {
+        tracker.classList.remove('hidden');
+        wrapped.classList.add('hidden');
+        tabT.className = 'px-3.5 sm:px-5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-white text-obsidian shadow';
+        tabW.className = 'px-3.5 sm:px-5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-white flex items-center gap-1.5';
+      } else {
+        tracker.classList.add('hidden');
+        wrapped.classList.remove('hidden');
+        tabW.className = 'px-3.5 sm:px-5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-neonCrimson text-white shadow-glowCrimson flex items-center gap-1.5';
+        tabT.className = 'px-3.5 sm:px-5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-white';
+        populatePeriodSelectors();
+        renderWrapped();
+      }
+    }
+
+    function populatePeriodSelectors() {
+      const monthSel = document.getElementById('wrapped-month-select');
+      const yearSel = document.getElementById('wrapped-year-select');
+      const now = new Date();
+
+      if (monthSel.options.length === 0) {
+        MONTH_NAMES.forEach((m, i) => {
+          const opt = document.createElement('option');
+          opt.value = i;
+          opt.textContent = m;
+          monthSel.appendChild(opt);
+        });
+        monthSel.value = now.getMonth();
+      }
+
+      const yearsSet = new Set([now.getFullYear(), 2026, 2025]);
+      logs.forEach(l => yearsSet.add(new Date(l.timestamp).getFullYear()));
+      const years = Array.from(yearsSet).sort((a, b) => b - a);
+      const prevYear = yearSel.value || String(now.getFullYear());
+      yearSel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+      yearSel.value = years.includes(Number(prevYear)) ? prevYear : String(now.getFullYear());
+    }
+
+    function setWrappedMode(mode) {
+      wrappedMode = mode;
+      const btnM = document.getElementById('wrapped-mode-monthly');
+      const btnY = document.getElementById('wrapped-mode-yearly');
+      const monthSel = document.getElementById('wrapped-month-select');
+
+      if (mode === 'monthly') {
+        btnM.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-neonCrimson text-white shadow transition';
+        btnY.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+        monthSel.classList.remove('hidden');
+      } else {
+        btnY.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-neonCrimson text-white shadow transition';
+        btnM.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+        monthSel.classList.add('hidden');
+      }
+      currentSlide = 0;
+      renderWrapped();
+    }
+
+    function toggleWrappedGrid() {
+      isWrappedGrid = !isWrappedGrid;
+      document.getElementById('grid-toggle-label').textContent = isWrappedGrid ? 'Story View' : 'Grid View';
+      renderWrapped();
+    }
+
+    function computeWrappedStats() {
+      const year = Number(document.getElementById('wrapped-year-select').value);
+      const month = Number(document.getElementById('wrapped-month-select').value);
+      const periodLabel = wrappedMode === 'monthly' ? `${MONTH_NAMES[month]} ${year}` : `${year} Full Year`;
+
+      const filtered = logs.filter(l => {
+        const d = new Date(l.timestamp);
+        if (d.getFullYear() !== year) return false;
+        return wrappedMode === 'yearly' ? true : d.getMonth() === month;
+      });
+
+      const total = filtered.length;
+      const caffeine = total * 80;
+      const volume = (total * 0.25).toFixed(2);
+      const espresso = (caffeine / 63).toFixed(1);
+
+      // Flavor breakdown
+      const fCounts = {};
+      const dayCounts = [0, 0, 0, 0, 0, 0, 0];
+      const monthCounts = new Array(12).fill(0);
+
+      filtered.forEach(l => {
+        fCounts[l.flavorId] = (fCounts[l.flavorId] || 0) + 1;
+        const d = new Date(l.timestamp);
+        dayCounts[d.getDay()]++;
+        monthCounts[d.getMonth()]++;
+      });
+
+      const sortedFlavors = Object.entries(fCounts)
+        .map(([id, count]) => ({ flavor: getFlavor(id), count, pct: total ? Math.round((count / total) * 100) : 0 }))
+        .sort((a, b) => b.count - a.count);
+
+      const mvp = sortedFlavors[0] || null;
+      const peakDayIdx = dayCounts.indexOf(Math.max(...dayCounts));
+      const peakMonthIdx = monthCounts.indexOf(Math.max(...monthCounts));
+      const longestStreak = calculateLongestStreak(filtered);
+
+      // Fun Persona assignment
+      let persona = { title: 'The Balanced Sipper', desc: 'Steady, calculated energy whenever the moment calls for it.', badge: '⚖️' };
+      const uniqueFlavors = sortedFlavors.length;
+      const seasonalCount = filtered.filter(l => getFlavor(l.flavorId).category === 'seasonal').length;
+
+      if (mvp && mvp.pct >= 55 && mvp.flavor.id === 'original') {
+        persona = { title: 'The Original Purist', desc: 'Loyal to the silver & blue icon. You know what works and never flinch.', badge: '🏆' };
+      } else if (total >= (wrappedMode === 'yearly' ? 180 : 25)) {
+        persona = { title: 'Wings Overdrive', desc: 'Pure high-octane motorsport energy. Your engine never drops below redline.', badge: '🚀' };
+      } else if (seasonalCount / Math.max(1, total) >= 0.35) {
+        persona = { title: 'The Seasonal Hunter', desc: 'First in line for every limited Spring, Summer & Winter drop.', badge: '🎯' };
+      } else if (uniqueFlavors >= 6) {
+        persona = { title: 'Flavor Explorer', desc: 'Always rotating the lineup. Every edition deserves a lap.', badge: '🌍' };
+      }
+
+      return {
+        periodLabel,
+        year,
+        total,
+        caffeine,
+        volume,
+        espresso,
+        sortedFlavors,
+        mvp,
+        peakDay: DAY_NAMES[peakDayIdx],
+        peakMonth: MONTH_NAMES[peakMonthIdx],
+        longestStreak,
+        persona,
+        uniqueFlavors
+      };
+    }
+
+    let lastWrappedStats = null;
+
+    function renderWrapped() {
+      const stats = computeWrappedStats();
+      lastWrappedStats = stats;
+
+      const empty = document.getElementById('wrapped-empty');
+      const storyWrap = document.getElementById('wrapped-story-wrapper');
+      const gridWrap = document.getElementById('wrapped-grid-wrapper');
+
+      if (stats.total === 0) {
+        empty.classList.remove('hidden');
+        storyWrap.classList.add('hidden');
+        gridWrap.classList.add('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      if (isWrappedGrid) {
+        storyWrap.classList.add('hidden');
+        gridWrap.classList.remove('hidden');
+        renderWrappedGrid(stats);
+      } else {
+        storyWrap.classList.remove('hidden');
+        gridWrap.classList.add('hidden');
+        renderStorySlide(stats);
+      }
+    }
+
+    function buildSlideHTML(index, stats) {
+      if (index === 0) {
+        return `
+          <div class="flex-1 flex flex-col justify-between slide-enter text-center">
+            <div class="pt-4">
+              <span class="text-[11px] font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-full bg-white/10 text-electricCyan border border-electricCyan/30">${stats.periodLabel}</span>
+              <h2 class="font-display text-2xl font-bold text-white mt-5">Your Energy Recap</h2>
+            </div>
+
+            <div class="my-6">
+              <p class="text-xs uppercase tracking-widest text-slate-400">Total Cans Crushed</p>
+              <div class="font-display text-8xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-white via-electricCyan to-blue-600 leading-none my-2 drop-shadow-[0_0_30px_rgba(0,212,255,0.4)]">
+                ${stats.total}
+              </div>
+              <p class="text-sm text-slate-300 mt-3">
+                That's <strong class="text-racingGold">${stats.volume} Liters</strong> of Red Bull and <strong class="text-electricCyan">${stats.caffeine.toLocaleString()} mg</strong> of caffeine.
+              </p>
+            </div>
+
+            <div class="glass rounded-2xl p-4 grid grid-cols-2 gap-3 text-left">
+              <div>
+                <p class="text-[10px] uppercase tracking-wider text-slate-400">Espresso Eq.</p>
+                <p class="font-display text-xl font-bold text-white mt-0.5">${stats.espresso} shots</p>
+              </div>
+              <div>
+                <p class="text-[10px] uppercase tracking-wider text-slate-400">Flavors Tried</p>
+                <p class="font-display text-xl font-bold text-white mt-0.5">${stats.uniqueFlavors} editions</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (index === 1) {
+        const mvp = stats.mvp;
+        return `
+          <div class="flex-1 flex flex-col justify-between slide-enter text-center">
+            <div class="pt-4">
+              <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-300">Your #1 MVP Flavor</span>
+            </div>
+
+            <div class="my-4 relative flex flex-col items-center">
+              <div class="absolute w-44 h-44 rounded-full blur-3xl opacity-50" style="background: ${mvp.flavor.accent};"></div>
+              <div class="relative z-10 mb-4">${renderCanVisual(mvp.flavor, 'w-28 h-48')}</div>
+              <h2 class="font-display text-3xl font-bold text-white relative z-10">${mvp.flavor.name}</h2>
+              <p class="text-xs uppercase tracking-widest mt-1 font-semibold relative z-10" style="color: ${mvp.flavor.accent}">${mvp.flavor.edition}</p>
+            </div>
+
+            <div class="glass rounded-2xl p-4 flex items-center justify-around">
+              <div>
+                <p class="font-display text-3xl font-bold text-white">${mvp.count}</p>
+                <p class="text-[11px] text-slate-400">cans logged</p>
+              </div>
+              <div class="w-px h-10 bg-white/10"></div>
+              <div>
+                <p class="font-display text-3xl font-bold" style="color: ${mvp.flavor.accent}">${mvp.pct}%</p>
+                <p class="text-[11px] text-slate-400">of your total</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (index === 2) {
+        const top5 = stats.sortedFlavors.slice(0, 5);
+        const maxCnt = top5[0].count;
+        return `
+          <div class="flex-1 flex flex-col justify-between slide-enter">
+            <div class="pt-4 text-center">
+              <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-electricCyan">The Podium</span>
+              <h2 class="font-display text-2xl font-bold text-white mt-1">Top 5 Lineup</h2>
+            </div>
+
+            <div class="space-y-4 my-4">
+              ${top5.map((item, i) => `
+                <div class="flex items-center gap-3">
+                  <span class="font-display font-bold text-sm text-slate-500 w-5">#${i + 1}</span>
+                  <div class="w-8 h-12 shrink-0 flex items-center justify-center">
+                    ${renderCanVisual(item.flavor, 'w-7 h-11')}
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between text-xs font-semibold mb-1">
+                      <span class="text-white truncate">${item.flavor.name}</span>
+                      <span class="text-slate-300 shrink-0">${item.count} (${item.pct}%)</span>
+                    </div>
+                    <div class="h-2.5 w-full rounded-full bg-white/10 overflow-hidden">
+                      <div class="h-full rounded-full bar-fill" style="width: ${Math.max(8, Math.round((item.count / maxCnt) * 100))}%; background: ${item.flavor.accent};"></div>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <p class="text-center text-xs text-slate-400">${stats.periodLabel} • Ranked by cans crushed</p>
+          </div>
+        `;
+      }
+
+      if (index === 3) {
+        return `
+          <div class="flex-1 flex flex-col justify-between slide-enter text-center">
+            <div class="pt-4">
+              <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-racingGold">Rhythm &amp; Persona</span>
+              <h2 class="font-display text-2xl font-bold text-white mt-1">Your Energy Profile</h2>
+            </div>
+
+            <div class="glass rounded-3xl p-6 my-4 border border-white/15 relative overflow-hidden">
+              <div class="text-5xl mb-3">${stats.persona.badge}</div>
+              <h3 class="font-display text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-electricCyan to-neonCrimson">${stats.persona.title}</h3>
+              <p class="text-xs text-slate-300 mt-2 leading-relaxed">${stats.persona.desc}</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-left">
+              <div class="glass rounded-2xl p-3.5">
+                <p class="text-[10px] uppercase tracking-wider text-slate-400">Peak Day</p>
+                <p class="font-display text-lg font-bold text-white mt-0.5">${stats.peakDay}</p>
+              </div>
+              <div class="glass rounded-2xl p-3.5">
+                <p class="text-[10px] uppercase tracking-wider text-slate-400">${wrappedMode === 'yearly' ? 'Busiest Month' : 'Longest Streak'}</p>
+                <p class="font-display text-lg font-bold text-emerald-400 mt-0.5">${wrappedMode === 'yearly' ? stats.peakMonth : stats.longestStreak + ' days'}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Slide 5: Shareable Poster Card
+      return `
+        <div class="flex-1 flex flex-col justify-between slide-enter">
+          <div class="pt-4 text-center">
+            <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-neonCrimson">Poster Summary</span>
+            <h2 class="font-display text-2xl font-bold text-white mt-1">Ready to Share</h2>
+          </div>
+
+          <div class="rounded-2xl p-5 my-3 bg-gradient-to-br from-[#0E172B] via-[#0A101F] to-[#1D0B18] border border-white/15 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-bold text-sm text-white">CLARO GOT WINGS?</span>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-neonCrimson text-white">${stats.periodLabel}</span>
+            </div>
+
+            <div class="flex items-center gap-4">
+              ${stats.mvp ? renderCanVisual(stats.mvp.flavor, 'w-16 h-28') : ''}
+              <div>
+                <p class="text-[10px] uppercase tracking-wider text-slate-400">Total Crushed</p>
+                <p class="font-display text-5xl font-bold text-white leading-none">${stats.total}</p>
+                <p class="text-xs text-electricCyan font-semibold mt-1">${stats.volume} L • ${stats.caffeine.toLocaleString()} mg</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-white/10">
+              <div><span class="text-slate-400">Top Flavor:</span> <strong class="text-white">${stats.mvp ? stats.mvp.flavor.name : '-'}</strong></div>
+              <div><span class="text-slate-400">Peak Day:</span> <strong class="text-white">${stats.peakDay}</strong></div>
+              <div><span class="text-slate-400">Persona:</span> <strong class="text-racingGold">${stats.persona.title}</strong></div>
+              <div><span class="text-slate-400">Streak:</span> <strong class="text-emerald-400">${stats.longestStreak}d</strong></div>
+            </div>
+          </div>
+
+          <button onclick="downloadWrappedPNG()" class="w-full py-3 rounded-xl bg-gradient-to-r from-neonCrimson to-electricCyan text-white font-display font-bold text-sm shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Wrapped Card (PNG)
+          </button>
+        </div>
+      `;
+    }
+
+    function renderStorySlide(stats) {
+      const progress = document.getElementById('story-progress');
+      progress.innerHTML = [0, 1, 2, 3, 4].map(i => `
+        <button onclick="goToSlide(${i})" class="h-1 flex-1 rounded-full transition-all ${i <= currentSlide ? 'bg-white' : 'bg-white/20'}" title="Slide ${i + 1}"></button>
+      `).join('');
+
+      document.getElementById('story-slide-content').innerHTML = buildSlideHTML(currentSlide, stats);
+    }
+
+    function renderWrappedGrid(stats) {
+      const gridWrap = document.getElementById('wrapped-grid-wrapper');
+      gridWrap.innerHTML = [0, 1, 2, 3, 4].map(i => `
+        <div class="glass rounded-3xl p-5 min-h-[420px] flex flex-col border border-white/10">
+          ${buildSlideHTML(i, stats)}
+        </div>
+      `).join('');
+    }
+
+    function nextSlide() {
+      currentSlide = (currentSlide + 1) % 5;
+      if (lastWrappedStats) renderStorySlide(lastWrappedStats);
+    }
+
+    function prevSlide() {
+      currentSlide = (currentSlide - 1 + 5) % 5;
+      if (lastWrappedStats) renderStorySlide(lastWrappedStats);
+    }
+
+    function goToSlide(idx) {
+      currentSlide = idx;
+      if (lastWrappedStats) renderStorySlide(lastWrappedStats);
+    }
+
+    // Keyboard navigation for Wrapped
+    document.addEventListener('keydown', e => {
+      const wrappedVisible = !document.getElementById('view-wrapped').classList.contains('hidden');
+      if (wrappedVisible && !isWrappedGrid) {
+        if (e.key === 'ArrowRight') nextSlide();
+        if (e.key === 'ArrowLeft') prevSlide();
+      }
+    });
+
+    // ---------------------------------------------------------
+    // 7. DOWNLOAD WRAPPED PNG (HTML5 CANVAS)
+    // ---------------------------------------------------------
+    function downloadWrappedPNG() {
+      const s = lastWrappedStats;
+      if (!s) return;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
+
+      // Background
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+      grad.addColorStop(0, '#070B14');
+      grad.addColorStop(0.55, '#0D172E');
+      grad.addColorStop(1, '#260917');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      // Glow orbs
+      const g1 = ctx.createRadialGradient(200, 200, 10, 200, 200, 420);
+      g1.addColorStop(0, 'rgba(0,212,255,0.28)');
+      g1.addColorStop(1, 'transparent');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      const g2 = ctx.createRadialGradient(900, 1150, 10, 900, 1150, 460);
+      g2.addColorStop(0, 'rgba(225,29,72,0.32)');
+      g2.addColorStop(1, 'transparent');
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      // Header
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 46px sans-serif';
+      ctx.fillText('CLARO GOT WINGS?', 80, 110);
+
+      ctx.fillStyle = '#E11D48';
+      ctx.fillRect(720, 68, 280, 56);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(s.periodLabel.toUpperCase(), 860, 105);
+      ctx.textAlign = 'left';
+
+      // Main big number
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '600 28px sans-serif';
+      ctx.fillText('TOTAL CANS CRUSHED', 80, 240);
+
+      ctx.fillStyle = '#00D4FF';
+      ctx.font = 'bold 210px sans-serif';
+      ctx.fillText(String(s.total), 75, 430);
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '600 38px sans-serif';
+      ctx.fillText(`${s.volume} Liters  •  ${s.caffeine.toLocaleString()} mg caffeine`, 80, 500);
+
+      // MVP Box
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.fillRect(80, 560, 920, 210);
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(80, 560, 920, 210);
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '600 24px sans-serif';
+      ctx.fillText('#1 MVP FLAVOR', 120, 620);
+
+      ctx.fillStyle = s.mvp ? s.mvp.flavor.accent : '#FFFFFF';
+      ctx.font = 'bold 58px sans-serif';
+      ctx.fillText(s.mvp ? s.mvp.flavor.name : '—', 120, 695);
+
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '500 28px sans-serif';
+      ctx.fillText(s.mvp ? `${s.mvp.count} cans (${s.mvp.pct}% of total)` : '', 120, 740);
+
+      // Stats grid
+      const drawStat = (x, y, label, val, color) => {
+        ctx.fillStyle = 'rgba(255,255,255,0.05)';
+        ctx.fillRect(x, y, 440, 150);
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '600 22px sans-serif';
+        ctx.fillText(label, x + 36, y + 52);
+        ctx.fillStyle = color;
+        ctx.font = 'bold 42px sans-serif';
+        ctx.fillText(val, x + 36, y + 110);
+      };
+
+      drawStat(80, 820, 'PEAK DAY', s.peakDay, '#FFFFFF');
+      drawStat(560, 820, 'LONGEST STREAK', `${s.longestStreak} days`, '#34D399');
+      drawStat(80, 1000, 'PERSONA', s.persona.title, '#F5B800');
+      drawStat(560, 1000, 'ESPRESSO EQ.', `${s.espresso} shots`, '#00D4FF');
+
+      // Footer
+      ctx.fillStyle = '#64748B';
+      ctx.font = '500 24px sans-serif';
+      ctx.fillText('Generated with Claro Got Wings? • GitHub Pages Edition', 80, 1270);
+
+      const link = document.createElement('a');
+      link.download = `Claro-Got-Wings-Wrapped-${s.periodLabel.replace(/\s+/g, '-')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Wrapped PNG downloaded!', '#00D4FF');
+    }
+
+    // ---------------------------------------------------------
+    // 8. SETTINGS, BACKUP, DEMO DATA
+    // ---------------------------------------------------------
+    function openSettingsModal() {
+      document.getElementById('modal-log-count').textContent = logs.length;
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function exportJSON() {
+      const payload = { version: 1, exportedAt: new Date().toISOString(), logs, customImages };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `claro-got-wings-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup exported!', '#00D4FF');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.logs)) {
+            logs = data.logs;
+            saveLogs();
+          }
+          if (data.customImages && typeof data.customImages === 'object') {
+            customImages = data.customImages;
+            saveCustomImages();
+          }
+          updateDashboard();
+          renderFlavorGrid();
+          if (!document.getElementById('view-wrapped').classList.contains('hidden')) renderWrapped();
+          closeSettingsModal();
+          showToast('Backup restored successfully!', '#10B981');
+        } catch {
+          showToast('Invalid JSON backup file.', '#E11D48');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function loadDemoData() {
+      const now = new Date();
+      const year = 2026;
+      const weightedFlavors = [
+        'original', 'original', 'original',
+        'whitepeach', 'whitepeach',
+        'icedvanilla', 'icedvanilla',
+        'sudachilime', 'cherrysakura', 'pistachioberry',
+        'fujiapple', 'watermelon', 'juneberry', 'sugarfree', 'amber', 'tropical'
+      ];
+      const generated = [];
+      for (let m = 0; m < 12; m++) {
+        const cansInMonth = 14 + Math.floor(Math.random() * 14);
+        for (let i = 0; i < cansInMonth; i++) {
+          const day = 1 + Math.floor(Math.random() * 27);
+          const hour = 8 + Math.floor(Math.random() * 13);
+          const flavorId = weightedFlavors[Math.floor(Math.random() * weightedFlavors.length)];
+          generated.push({
+            id: `demo-${m}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+            flavorId,
+            timestamp: new Date(year, m, day, hour, Math.floor(Math.random() * 60)).getTime()
+          });
+        }
+      }
+      // Sort chronologically
+      generated.sort((a, b) => a.timestamp - b.timestamp);
+      logs = generated;
+      saveLogs();
+      updateDashboard();
+      renderFlavorGrid();
+      populatePeriodSelectors();
+      if (!document.getElementById('view-wrapped').classList.contains('hidden')) renderWrapped();
+      showToast(`Loaded ${logs.length} demo cans for 2026!`, '#00D4FF');
+    }
+
+    function resetAllData() {
+      logs = [];
+      saveLogs();
+      updateDashboard();
+      renderFlavorGrid();
+      if (!document.getElementById('view-wrapped').classList.contains('hidden')) renderWrapped();
+      closeSettingsModal();
+      showToast('All logs cleared.', '#E11D48');
+    }
+
+    // Custom Image Modal
+    function openCustomImgModal(flavorId) {
+      activeCustomImgFlavorId = flavorId;
+      const flavor = getFlavor(flavorId);
+      document.getElementById('custom-img-flavor-name').textContent = flavor.name;
+      document.getElementById('custom-img-url-input').value = customImages[flavorId] || '';
+      document.getElementById('custom-img-modal').classList.remove('hidden');
+    }
+
+    function closeCustomImgModal() {
+      document.getElementById('custom-img-modal').classList.add('hidden');
+    }
+
+    function saveCustomImage() {
+      const url = document.getElementById('custom-img-url-input').value.trim();
+      if (url) {
+        customImages[activeCustomImgFlavorId] = url;
+      } else {
+        delete customImages[activeCustomImgFlavorId];
+      }
+      saveCustomImages();
+      renderFlavorGrid();
+      closeCustomImgModal();
+      showToast('Custom image updated!', '#00D4FF');
+    }
+
+    function clearCustomImage() {
+      delete customImages[activeCustomImgFlavorId];
+      saveCustomImages();
+      renderFlavorGrid();
+      closeCustomImgModal();
+      showToast('Reverted to default SVG can.', '#94A3B8');
+    }
+
+    // ---------------------------------------------------------
+    // 9. TOASTS & CONFETTI MICRO-INTERACTIONS
+    // ---------------------------------------------------------
+    function showToast(message, color = '#00D4FF') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'glass px-4 py-2.5 rounded-xl text-xs font-semibold text-white shadow-xl flex items-center gap-2.5 transform translate-y-2 opacity-0 transition-all duration-300 border border-white/15';
+      el.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${color}"></span><span>${message}</span>`;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let particles = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function spawnConfetti(accent) {
+      const colors = [accent, '#00D4FF', '#E11D48', '#F5B800', '#FFFFFF'];
+      const originX = window.innerWidth / 2;
+      const originY = window.innerHeight * 0.25;
+      for (let i = 0; i < 28; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 8;
+        particles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4,
+          size: 4 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          rot: Math.random() * Math.PI,
+          vRot: (Math.random() - 0.5) * 0.2
+        });
+      }
+      if (!confettiAnimId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles = particles.filter(p => p.alpha > 0.02);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.25;
+        p.rot += p.vRot;
+        p.alpha -= 0.022;
+        cCtx.save();
+        cCtx.globalAlpha = p.alpha;
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        cCtx.restore();
+      });
+      if (particles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 10. INITIALIZATION
+    // ---------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateDashboard();
+      renderFlavorGrid();
+      populatePeriodSelectors();
+    });
+  </script>
+</body>
+</html>

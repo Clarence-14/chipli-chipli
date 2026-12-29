@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claro's Trackers — Red Bull &amp; Chipli Chipli</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background-color: #070B14;
+      color: #F8FAFC;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: rgba(12, 18, 34, 0.96);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      z-index: 50;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: #94A3B8;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .tab-btn:hover {
+      color: #F8FAFC;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .tab-btn[data-tab="redbull"].active {
+      color: #FFFFFF;
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.28), rgba(0, 212, 255, 0.18));
+      border-color: rgba(225, 29, 72, 0.65);
+      box-shadow: 0 0 20px -4px rgba(225, 29, 72, 0.45);
+    }
+
+    .tab-btn[data-tab="chipli"].active {
+      color: #FEF3C7;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.26), rgba(127, 29, 29, 0.28));
+      border-color: rgba(245, 158, 11, 0.65);
+      box-shadow: 0 0 20px -4px rgba(245, 158, 11, 0.4);
+    }
+
+    .tab-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .tab-btn[data-tab="redbull"] .tab-dot {
+      background: #E11D48;
+      box-shadow: 0 0 8px #E11D48;
+    }
+
+    .tab-btn[data-tab="chipli"] .tab-dot {
+      background: #F59E0B;
+      box-shadow: 0 0 8px #F59E0B;
+    }
+
+    .frames-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+    }
+
+    .app-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: none;
+    }
+
+    .app-frame.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <nav class="tab-bar" role="tablist" aria-label="Tracker Switcher">
+      <button
+        type="button"
+        class="tab-btn active"
+        role="tab"
+        aria-selected="true"
+        aria-controls="frame-redbull"
+        data-tab="redbull"
+      >
+        <span class="tab-dot" aria-hidden="true"></span>
+        Red Bull Counter
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        role="tab"
+        aria-selected="false"
+        aria-controls="frame-chipli"
+        data-tab="chipli"
+      >
+        <span class="tab-dot" aria-hidden="true"></span>
+        Chipli Chipli
+      </button>
+    </nav>
+
+    <main class="frames-container">
+      <iframe
+        id="frame-redbull"
+        class="app-frame active"
+        src="redbull_counter.html"
+        title="Claro Got Wings? — Red Bull Counter & Wrapped"
+        role="tabpanel"
+      ></iframe>
+      <iframe
+        id="frame-chipli"
+        class="app-frame"
+        src="chipli_chipli.html"
+        title="Chipli Chipli — Bottle Tracker & Wrapped"
+        role="tabpanel"
+      ></iframe>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'claro_active_tracker_tab';
+      const buttons = document.querySelectorAll('.tab-btn');
+      const frames = {
+        redbull: document.getElementById('frame-redbull'),
+        chipli: document.getElementById('frame-chipli'),
+      };
+
+      function switchTab(tabName) {
+        if (!frames[tabName]) return;
+
+        buttons.forEach((btn) => {
+          const isActive = btn.dataset.tab === tabName;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', String(isActive));
+        });
+
+        Object.entries(frames).forEach(([key, frame]) => {
+          frame.classList.toggle('active', key === tabName);
+        });
+
+        try {
+          localStorage.setItem(STORAGE_KEY, tabName);
+        } catch (_) {}
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved && frames[saved]) {
+          switchTab(saved);
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>

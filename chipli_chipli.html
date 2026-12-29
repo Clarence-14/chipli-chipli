@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chipli Chipli — Bottle Tracker &amp; Wrapped</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Playfair Display"', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            espresso: '#0f0d0c',
+            lounge: '#161311',
+            amberGold: '#f59e0b',
+            amberDeep: '#d97706',
+            copper: '#b45309',
+            burgundy: '#7f1d1d',
+          },
+          boxShadow: {
+            glowAmber: '0 0 28px -6px rgba(245, 158, 11, 0.42)',
+            glowBurgundy: '0 0 28px -6px rgba(153, 27, 27, 0.45)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #0f0d0c;
+      background-image:
+        radial-gradient(ellipse 75% 45% at 50% -15%, rgba(245, 158, 11, 0.12), transparent),
+        radial-gradient(ellipse 55% 40% at 95% 95%, rgba(127, 29, 29, 0.16), transparent),
+        radial-gradient(ellipse 40% 35% at 5% 80%, rgba(180, 83, 9, 0.08), transparent),
+        linear-gradient(rgba(255, 248, 235, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 248, 235, 0.018) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      color: #f5f0e8;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .glass {
+      background: rgba(22, 19, 17, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(245, 222, 179, 0.1);
+    }
+
+    .glass-card {
+      background: linear-gradient(155deg, rgba(30, 25, 22, 0.9), rgba(16, 13, 11, 0.95));
+      border: 1px solid rgba(245, 222, 179, 0.09);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-color, rgba(245, 158, 11, 0.45));
+      box-shadow: 0 14px 32px -12px var(--accent-glow, rgba(245, 158, 11, 0.25));
+    }
+
+    .glass-card:hover .bottle-svg-wrap {
+      transform: translateY(-5px) scale(1.05);
+    }
+    .bottle-svg-wrap {
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes bottlePop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.16) rotate(-3deg); }
+      65% { transform: scale(0.96) rotate(2deg); }
+      100% { transform: scale(1); }
+    }
+    .animate-bottle-pop {
+      animation: bottlePop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes slideEnter {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .slide-enter {
+      animation: slideEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes growBar {
+      from { width: 0%; }
+    }
+    .bar-fill {
+      animation: growBar 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f0d0c; }
+    ::-webkit-scrollbar-thumb { background: #332a24; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #524339; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amberGold selection:text-espresso">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 glass border-b border-amber-100/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amberGold via-copper to-burgundy p-[1.5px] shadow-glowAmber shrink-0">
+          <div class="w-full h-full rounded-[10px] bg-espresso flex items-center justify-center">
+            <!-- Bottle icon -->
+            <svg class="w-5 h-5 text-amberGold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3h6"></path>
+              <path d="M10 3v5l-4 5v7a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-7l-4-5V3"></path>
+              <path d="M6 15h12"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight leading-none text-amber-50 truncate">Chipli Chipli</h1>
+          <p class="text-[11px] text-amber-200/60 leading-none mt-1 truncate">Bottle Tracker &amp; Wrapped</p>
+        </div>
+      </div>
+
+      <!-- View Switcher -->
+      <nav class="flex items-center bg-espresso/90 p-1 rounded-xl border border-amber-100/10 shrink-0">
+        <button id="tab-tracker" onclick="switchView('tracker')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-amberGold text-espresso shadow">
+          Cellar
+        </button>
+        <button id="tab-wrapped" onclick="switchView('wrapped')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-amber-100/70 hover:text-amber-50 flex items-center gap-1.5">
+          <span>Wrapped</span>
+          <span class="w-2 h-2 rounded-full bg-amberGold animate-pulse"></span>
+        </button>
+      </nav>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="undoLastLog()" id="header-btn-undo" class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-100/10 text-amber-100/80 text-xs font-medium flex items-center gap-1.5 transition disabled:opacity-35 disabled:cursor-not-allowed" title="Undo Last Bottle">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          <span class="hidden md:inline">Undo</span>
+        </button>
+        <button onclick="openSettingsModal()" class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-100/10 text-amber-50 text-xs font-medium flex items-center gap-1.5 transition" title="Data & Backup">
+          <svg class="w-4 h-4 text-amberGold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M3 5v14a9 3 0 0 0 18 0V5"></path>
+            <path d="M3 12a9 3 0 0 0 18 0"></path>
+          </svg>
+          <span class="hidden sm:inline">Data</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== TRACKER VIEW ==================== -->
+    <section id="view-tracker" class="space-y-6">
+
+      <!-- Live Top Dashboard Stats Bar -->
+      <div class="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
+        <!-- Bottles Logged (Month & All-Time) -->
+        <div class="glass rounded-2xl p-4 relative overflow-hidden">
+          <div class="absolute -right-5 -top-5 w-20 h-20 rounded-full bg-amberGold/15 blur-xl"></div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-200/60">Bottles (Month)</p>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="stat-month-bottles" class="font-display text-3xl sm:text-4xl font-bold text-amber-50">0</span>
+            <span class="text-xs text-amber-200/60">btl</span>
+          </div>
+          <p id="stat-alltime-bottles" class="text-[11px] text-amberGold/90 mt-1">All-time: 0</p>
+        </div>
+
+        <!-- Total Volume (Liters) -->
+        <div class="glass rounded-2xl p-4 relative overflow-hidden">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-200/60">Volume (Mo)</p>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="stat-month-volume" class="font-display text-3xl sm:text-4xl font-bold text-orange-300">0.00</span>
+            <span class="text-xs text-amber-200/60">L</span>
+          </div>
+          <p id="stat-alltime-volume" class="text-[11px] text-amber-200/50 mt-1">All-time: 0.00 L</p>
+        </div>
+
+        <!-- Pure Alcohol & Standard Units -->
+        <div class="glass rounded-2xl p-4 relative overflow-hidden">
+          <div class="absolute -right-5 -top-5 w-20 h-20 rounded-full bg-burgundy/25 blur-xl"></div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-200/60">Pure Alcohol (Mo)</p>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="stat-month-pure" class="font-display text-3xl sm:text-4xl font-bold text-amberGold">0</span>
+            <span class="text-xs text-amber-200/60">ml</span>
+          </div>
+          <p id="stat-month-units" class="text-[11px] text-amber-200/60 mt-1">0.0 std units</p>
+        </div>
+
+        <!-- Average Bottle Size -->
+        <div class="glass rounded-2xl p-4 relative overflow-hidden">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-200/60">Avg Bottle Size</p>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="stat-avg-size" class="font-display text-3xl sm:text-4xl font-bold text-amber-50">0</span>
+            <span class="text-xs text-amber-200/60">ml</span>
+          </div>
+          <p id="stat-top-size" class="text-[11px] text-amber-200/60 mt-1 truncate">Most common: —</p>
+        </div>
+
+        <!-- Favorite Alcohol -->
+        <div class="glass rounded-2xl p-4 relative overflow-hidden">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-200/60">Favorite Bottle</p>
+          <div class="mt-2">
+            <span id="stat-fav-bottle" class="font-display text-lg sm:text-xl font-bold text-amberGold leading-tight line-clamp-1">—</span>
+          </div>
+          <p id="stat-fav-count" class="text-[11px] text-amber-200/55 mt-1">No bottles yet</p>
+        </div>
+
+        <!-- Streak & Last Logged -->
+        <div class="glass rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-200/60">Streak</p>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span id="stat-streak" class="font-display text-3xl sm:text-4xl font-bold text-emerald-400">0</span>
+              <span class="text-xs text-amber-200/60">day(s)</span>
+            </div>
+          </div>
+          <p id="stat-last-bottle" class="text-[11px] text-amber-200/60 mt-1 truncate">Last: —</p>
+        </div>
+      </div>
+
+      <!-- Controls Bar: Search, Category Filters, Backfill, Add Custom Bottle -->
+      <div class="glass rounded-2xl p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- Category Filter Pills -->
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" id="filter-pills">
+            <button data-filter="all" onclick="setFilter('all')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-amberGold text-espresso shadow transition">All</button>
+            <button data-filter="whisky" onclick="setFilter('whisky')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Whisky</button>
+            <button data-filter="gin" onclick="setFilter('gin')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Gin</button>
+            <button data-filter="vodka" onclick="setFilter('vodka')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Vodka</button>
+            <button data-filter="rum" onclick="setFilter('rum')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Rum</button>
+            <button data-filter="tequila" onclick="setFilter('tequila')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Tequila</button>
+            <button data-filter="wine" onclick="setFilter('wine')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Wine</button>
+            <button data-filter="beer" onclick="setFilter('beer')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Beer &amp; Cider</button>
+            <button data-filter="liqueur" onclick="setFilter('liqueur')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition">Liqueur</button>
+          </div>
+
+          <button onclick="openAddBottleModal()" class="px-3.5 py-1.5 rounded-xl bg-amberGold/15 hover:bg-amberGold/25 border border-amberGold/40 text-amberGold text-xs font-semibold flex items-center gap-1.5 transition">
+            <span>+ Add Custom Bottle</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <!-- Search -->
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-amber-200/50 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="search-input" type="text" placeholder="Search bottles by name or style..." oninput="renderBottleGrid()" class="w-full pl-9 pr-3 py-2 rounded-xl bg-espresso/85 border border-amber-100/10 text-xs text-amber-50 placeholder-amber-200/35 focus:outline-none focus:border-amberGold transition" />
+          </div>
+
+          <!-- Backfill Date -->
+          <div class="flex items-center gap-2 bg-espresso/85 border border-amber-100/10 rounded-xl px-3 py-1.5 shrink-0">
+            <label class="flex items-center gap-1.5 text-xs font-medium text-amber-100/80 cursor-pointer whitespace-nowrap">
+              <input id="custom-date-toggle" type="checkbox" onchange="toggleCustomDate()" class="accent-amberGold rounded" />
+              Backfill Date
+            </label>
+            <input id="custom-date-input" type="date" class="hidden bg-transparent text-xs text-amberGold focus:outline-none border-l border-amber-100/15 pl-2" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottle Grid -->
+      <div id="bottle-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div id="empty-search" class="hidden text-center py-12 glass rounded-2xl">
+        <p class="text-amber-200/60 text-sm">No bottles match your search. Try another filter or add a custom bottle!</p>
+      </div>
+
+      <p class="text-center text-xs text-amber-200/40 pt-2">
+        Chipli Chipli logs whole bottles &amp; bottle sizes locally in your browser. Please enjoy responsibly.
+      </p>
+    </section>
+
+    <!-- ==================== WRAPPED VIEW ==================== -->
+    <section id="view-wrapped" class="hidden space-y-6">
+
+      <!-- Controls -->
+      <div class="glass rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex bg-espresso/90 p-1 rounded-xl border border-amber-100/10 self-start">
+          <button id="wrapped-mode-monthly" onclick="setWrappedMode('monthly')" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-amberGold text-espresso shadow transition">
+            Monthly Wrapped
+          </button>
+          <button id="wrapped-mode-yearly" onclick="setWrappedMode('yearly')" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-amber-100/70 hover:text-amber-50 transition">
+            Yearly Wrapped
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="wrapped-month-select" onchange="renderWrapped()" class="px-3 py-1.5 rounded-xl bg-espresso border border-amber-100/15 text-xs font-medium text-amber-50 focus:outline-none focus:border-amberGold"></select>
+          <select id="wrapped-year-select" onchange="renderWrapped()" class="px-3 py-1.5 rounded-xl bg-espresso border border-amber-100/15 text-xs font-medium text-amber-50 focus:outline-none focus:border-amberGold"></select>
+          <button onclick="toggleWrappedGrid()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-100/10 text-xs font-medium text-amber-100 flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span id="grid-toggle-label">Grid Summary</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="wrapped-empty" class="hidden glass rounded-3xl p-10 text-center max-w-xl mx-auto">
+        <h3 class="font-display text-2xl font-bold text-amber-50">No bottles logged in this period</h3>
+        <p class="text-sm text-amber-200/60 mt-2">Log a bottle in the Cellar, or load realistic 2026 sample bottles to preview your Wrapped instantly.</p>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <button onclick="switchView('tracker')" class="px-5 py-2 rounded-xl bg-white/10 text-amber-50 text-xs font-semibold hover:bg-white/15 transition">Back to Cellar</button>
+          <button onclick="loadDemoData()" class="px-5 py-2 rounded-xl bg-amberGold text-espresso text-xs font-bold hover:bg-amber-400 shadow-glowAmber transition">Load 2026 Demo Data</button>
+        </div>
+      </div>
+
+      <!-- Story Deck -->
+      <div id="wrapped-story-wrapper" class="max-w-lg mx-auto">
+        <div class="relative rounded-3xl overflow-hidden border border-amber-100/15 shadow-2xl bg-gradient-to-b from-[#1a1410] to-[#0d0a09] min-h-[600px] flex flex-col">
+          <!-- Progress Bar -->
+          <div id="story-progress" class="absolute top-3 left-3 right-3 z-20 flex gap-1.5"></div>
+
+          <!-- Arrows -->
+          <button onclick="prevSlide()" class="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-black/75 border border-amber-100/15 text-amber-50 flex items-center justify-center backdrop-blur transition" title="Previous">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button onclick="nextSlide()" class="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-black/75 border border-amber-100/15 text-amber-50 flex items-center justify-center backdrop-blur transition" title="Next">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+
+          <!-- Slide Content -->
+          <div id="story-slide-content" class="flex-1 flex flex-col p-6 pt-10 relative"></div>
+        </div>
+        <p class="text-center text-[11px] text-amber-200/45 mt-3">Use ← → arrow keys or click the side arrows to navigate slides</p>
+      </div>
+
+      <!-- Grid Summary View -->
+      <div id="wrapped-grid-wrapper" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+    </section>
+  </main>
+
+  <!-- ==================== DATA / SETTINGS MODAL ==================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card rounded-3xl w-full max-w-md p-6 border border-amber-100/15 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-xl font-bold text-amber-50">Data &amp; Backup</h2>
+          <p class="text-xs text-amber-200/60">Zero-backend • Saved in localStorage</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-2 rounded-xl hover:bg-white/10 text-amber-200/60 hover:text-amber-50 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-2.5">
+        <button onclick="exportJSON()" class="w-full py-3 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-100/10 flex items-center justify-between text-sm font-medium text-amber-50 transition">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-amberGold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export JSON Backup
+          </span>
+          <span class="text-[11px] text-amber-200/50">.json</span>
+        </button>
+
+        <label class="w-full py-3 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-100/10 flex items-center justify-between text-sm font-medium text-amber-50 transition cursor-pointer">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import JSON Backup
+          </span>
+          <span class="text-[11px] text-amber-200/50">Restore</span>
+          <input type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
+        </label>
+
+        <button onclick="loadDemoData(); closeSettingsModal();" class="w-full py-3 px-4 rounded-xl bg-amberGold/10 hover:bg-amberGold/20 border border-amberGold/30 flex items-center justify-between text-sm font-semibold text-amberGold transition">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>
+            Load 2026 Demo Data
+          </span>
+          <span class="text-[11px]">Preview</span>
+        </button>
+
+        <button onclick="promptClearData()" class="w-full py-3 px-4 rounded-xl bg-red-900/20 hover:bg-red-900/35 border border-red-500/30 flex items-center justify-between text-sm font-semibold text-red-400 transition">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            Clear All Data
+          </span>
+          <span class="text-[11px]">Danger</span>
+        </button>
+      </div>
+
+      <!-- Inline Confirm Clear Box -->
+      <div id="clear-confirm-box" class="hidden rounded-2xl bg-red-950/60 border border-red-500/40 p-3.5 text-xs space-y-2.5">
+        <p class="text-red-200 font-medium">Are you sure? This will permanently erase all logged bottles and custom bottles.</p>
+        <div class="flex justify-end gap-2">
+          <button onclick="cancelClearData()" class="px-3 py-1.5 rounded-lg bg-white/10 text-amber-50 hover:bg-white/15">Cancel</button>
+          <button onclick="confirmClearAllData()" class="px-3 py-1.5 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-500">Yes, Clear Everything</button>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-amber-100/10 text-[11px] text-amber-200/50 flex justify-between">
+        <span>Stored bottles: <strong id="modal-log-count" class="text-amber-50">0</strong></span>
+        <span>Chipli Chipli • GitHub Pages Ready</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM IMAGE MODAL ==================== -->
+  <div id="custom-img-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card rounded-3xl w-full max-w-sm p-5 border border-amber-100/15 shadow-2xl space-y-4">
+      <h3 class="font-display text-lg font-bold text-amber-50">Edit Bottle Image</h3>
+      <p class="text-xs text-amber-200/60">Paste an image URL (e.g. <code class="text-amber-100">images/jameson.png</code>) for <strong id="custom-img-bottle-name" class="text-amber-50"></strong>.</p>
+      <input id="custom-img-url-input" type="text" placeholder="https://... or images/bottle.png" class="w-full px-3 py-2 rounded-xl bg-espresso border border-amber-100/15 text-xs text-amber-50 focus:outline-none focus:border-amberGold" />
+      <div class="flex justify-end gap-2">
+        <button onclick="clearCustomImage()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-amber-200/80">Default SVG</button>
+        <button onclick="closeCustomImgModal()" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-amber-200/80">Cancel</button>
+        <button onclick="saveCustomImage()" class="px-4 py-1.5 rounded-xl bg-amberGold text-espresso text-xs font-bold hover:bg-amber-400">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD CUSTOM BOTTLE MODAL ==================== -->
+  <div id="add-bottle-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <form onsubmit="submitCustomBottle(event)" class="glass-card rounded-3xl w-full max-w-md p-6 border border-amber-100/15 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold text-amber-50">Add Custom Bottle</h3>
+        <button type="button" onclick="closeAddBottleModal()" class="p-1.5 rounded-xl hover:bg-white/10 text-amber-200/60">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-amber-200/70 mb-1">Bottle Name *</label>
+          <input id="cb-name" required type="text" placeholder="e.g. Glenfiddich 12" class="w-full px-3 py-2 rounded-xl bg-espresso border border-amber-100/15 text-amber-50 focus:outline-none focus:border-amberGold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-amber-200/70 mb-1">Category</label>
+            <select id="cb-category" class="w-full px-3 py-2 rounded-xl bg-espresso border border-amber-100/15 text-amber-50 focus:outline-none focus:border-amberGold">
+              <option value="whisky">Whisky</option>
+              <option value="gin">Gin</option>
+              <option value="vodka">Vodka</option>
+              <option value="rum">Rum</option>
+              <option value="tequila">Tequila</option>
+              <option value="wine">Wine</option>
+              <option value="beer">Beer &amp; Cider</option>
+              <option value="liqueur">Liqueur</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-amber-200/70 mb-1">Bottle Color</label>
+            <input id="cb-color" type="color" value="#b45309" class="w-full h-9 rounded-xl bg-espresso border border-amber-100/15 p-1 cursor-pointer" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-amber-200/70 mb-1">Default Bottle Size (ml) *</label>
+            <input id="cb-size" required type="number" min="50" max="5000" value="750" class="w-full px-3 py-2 rounded-xl bg-espresso border border-amber-100/15 text-amber-50 focus:outline-none focus:border-amberGold" />
+          </div>
+          <div>
+            <label class="block text-amber-200/70 mb-1">ABV (%) *</label>
+            <input id="cb-abv" required type="number" min="0" max="96" step="0.1" value="40.0" class="w-full px-3 py-2 rounded-xl bg-espresso border border-amber-100/15 text-amber-50 focus:outline-none focus:border-amberGold" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-amber-200/70 mb-1">Style / Origin</label>
+          <input id="cb-style" type="text" placeholder="e.g. Speyside Single Malt" class="w-full px-3 py-2 rounded-xl bg-espresso border border-amber-100/15 text-amber-50 focus:outline-none focus:border-amberGold" />
+        </div>
+        <div>
+          <label class="block text-amber-200/70 mb-1">Optional Image URL</label>
+          <input id="cb-img" type="text" placeholder="https://... (leave blank for SVG)" class="w-full px-3 py-2 rounded-xl bg-espresso border border-amber-100/15 text-amber-50 focus:outline-none focus:border-amberGold" />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeAddBottleModal()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-amber-100">Cancel</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-amberGold text-espresso text-xs font-bold hover:bg-amber-400">Add Bottle</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // ---------------------------------------------------------
+    // 1. CONSTANTS & STORAGE KEYS
+    // ---------------------------------------------------------
+    const STORAGE_KEY_LOGS = 'chipli_chipli_logs_v1';
+    const STORAGE_KEY_CUSTOM_BOTTLES = 'chipli_chipli_custom_bottles_v1';
+    const STORAGE_KEY_IMGS = 'chipli_chipli_custom_imgs_v1';
+
+    const BOTTLE_SIZES = [250, 330, 350, 375, 500, 700, 750, 1000, 1500];
+
+    function formatSize(ml) {
+      if (ml === 1000) return '1L';
+      if (ml === 1500) return '1.5L';
+      if (ml >= 1000 && ml % 100 === 0) return `${(ml / 1000).toFixed(1)}L`;
+      return `${ml}ml`;
+    }
+
+    const CATEGORY_LABELS = {
+      whisky: 'Whisky',
+      gin: 'Gin',
+      vodka: 'Vodka',
+      rum: 'Rum',
+      tequila: 'Tequila',
+      wine: 'Wine',
+      beer: 'Beer & Cider',
+      liqueur: 'Liqueur'
+    };
+
+    const MONTH_NAMES = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    function calcPureAlcoholMl(sizeMl, abvPct) {
+      return sizeMl * (abvPct / 100);
+    }
+    function calcStdUnits(sizeMl, abvPct) {
+      return calcPureAlcoholMl(sizeMl, abvPct) / 12.67;
+    }
+
+    const DEFAULT_BOTTLES = [
+      { id: 'jameson', name: 'Jameson Irish Whiskey', style: 'Triple Distilled Whiskey', category: 'whisky', defaultSize: 750, abv: 40.0, color: '#15803d', accent: '#22c55e', shape: 'tall', capColor: '#b91c1c' },
+      { id: 'johnniewalker', name: 'Johnnie Walker Black', style: 'Blended Scotch 12YO', category: 'whisky', defaultSize: 750, abv: 40.0, color: '#92400e', accent: '#f59e0b', shape: 'square', capColor: '#f59e0b' },
+      { id: 'jackdaniels', name: "Jack Daniel's No. 7", style: 'Tennessee Whiskey', category: 'whisky', defaultSize: 750, abv: 40.0, color: '#27272a', accent: '#d97706', shape: 'square', capColor: '#18181b' },
+      { id: 'gilbeys', name: "Gilbey's Special Dry", style: 'London Dry Gin', category: 'gin', defaultSize: 750, abv: 37.5, color: '#bae6fd', accent: '#38bdf8', shape: 'square', capColor: '#0284c7' },
+      { id: 'tanqueray', name: 'Tanqueray London Dry', style: 'Botanical Gin', category: 'gin', defaultSize: 750, abv: 43.1, color: '#047857', accent: '#10b981', shape: 'round', capColor: '#b91c1c' },
+      { id: 'smirnoff', name: 'Smirnoff Red Label', style: 'Triple Distilled Vodka', category: 'vodka', defaultSize: 750, abv: 37.5, color: '#e2e8f0', accent: '#ef4444', shape: 'tall', capColor: '#dc2626' },
+      { id: 'absolut', name: 'Absolut Vodka', style: 'Swedish Wheat Vodka', category: 'vodka', defaultSize: 750, abv: 40.0, color: '#cbd5e1', accent: '#60a5fa', shape: 'apothecary', capColor: '#1d4ed8' },
+      { id: 'captainmorgan', name: 'Captain Morgan Spiced', style: 'Spiced Gold Rum', category: 'rum', defaultSize: 750, abv: 35.0, color: '#b45309', accent: '#f97316', shape: 'tall', capColor: '#7f1d1d' },
+      { id: 'josecuervo', name: 'Jose Cuervo Especial', style: 'Gold Tequila', category: 'tequila', defaultSize: 750, abv: 38.0, color: '#ca8a04', accent: '#eab308', shape: 'square', capColor: '#1c1917' },
+      { id: 'fourcousins', name: 'Four Cousins Sweet Red', style: 'South African Red Wine', category: 'wine', defaultSize: 750, abv: 8.5, color: '#7f1d1d', accent: '#e11d48', shape: 'wine', capColor: '#450a0a' },
+      { id: 'tusker', name: 'Tusker Lager', style: 'Kenyan Lager Bottle', category: 'beer', defaultSize: 500, abv: 4.2, color: '#a16207', accent: '#f59e0b', shape: 'beer', capColor: '#eab308' },
+      { id: 'savanna', name: 'Savanna Dry', style: 'Apple Cider Bottle', category: 'beer', defaultSize: 330, abv: 6.0, color: '#d97706', accent: '#facc15', shape: 'beer', capColor: '#facc15' },
+      { id: 'baileys', name: 'Baileys Original', style: 'Irish Cream Liqueur', category: 'liqueur', defaultSize: 750, abv: 17.0, color: '#451a03', accent: '#d97706', shape: 'wine', capColor: '#f59e0b' }
+    ];
+
+    // ---------------------------------------------------------
+    // 2. STATE
+    // ---------------------------------------------------------
+    let logs = [];
+    let customBottles = [];
+    let customImages = {};
+    let selectedSizes = {}; // per-bottle active size selection
+    let activeFilter = 'all';
+    let wrappedMode = 'monthly';
+    let currentSlide = 0;
+    let isWrappedGrid = false;
+    let editingImgBottleId = null;
+    let lastWrappedStats = null;
+
+    function getAllBottles() {
+      return [...DEFAULT_BOTTLES, ...customBottles];
+    }
+
+    function getBottle(id) {
+      return getAllBottles().find(b => b.id === id) || DEFAULT_BOTTLES[0];
+    }
+
+    function getSelectedSize(bottle) {
+      return selectedSizes[bottle.id] || bottle.defaultSize || 750;
+    }
+
+    function setSelectedSize(bottleId, sizeMl) {
+      selectedSizes[bottleId] = Number(sizeMl);
+      renderBottleGrid();
+    }
+
+    function loadState() {
+      try {
+        logs = JSON.parse(localStorage.getItem(STORAGE_KEY_LOGS) || '[]');
+        customBottles = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_BOTTLES) || '[]');
+        customImages = JSON.parse(localStorage.getItem(STORAGE_KEY_IMGS) || '{}');
+      } catch {
+        logs = [];
+        customBottles = [];
+        customImages = {};
+      }
+      // Normalize legacy logs if any exist
+      logs = logs.map(l => {
+        const bId = l.bottleId || l.drinkId || 'tusker';
+        const b = getBottle(bId);
+        return {
+          id: l.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 5)),
+          bottleId: bId,
+          sizeMl: Number(l.sizeMl || b.defaultSize || 750),
+          timestamp: Number(l.timestamp || Date.now())
+        };
+      });
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(logs));
+      localStorage.setItem(STORAGE_KEY_CUSTOM_BOTTLES, JSON.stringify(customBottles));
+      localStorage.setItem(STORAGE_KEY_IMGS, JSON.stringify(customImages));
+    }
+
+    // ---------------------------------------------------------
+    // 3. CUSTOM INLINE SVG BOTTLE ILLUSTRATIONS
+    // ---------------------------------------------------------
+    function renderBottleVisual(bottle, sizeClass = 'w-16 h-28') {
+      const customUrl = customImages[bottle.id];
+      if (customUrl) {
+        return `<img src="${customUrl}" alt="${escapeHtml(bottle.name)}" class="${sizeClass} object-contain rounded-lg drop-shadow-[0_10px_18px_rgba(0,0,0,0.65)]" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />` +
+               `<div style="display:none">${buildBottleSVG(bottle, sizeClass)}</div>`;
+      }
+      return buildBottleSVG(bottle, sizeClass);
+    }
+
+    function buildBottleSVG(b, sizeClass) {
+      const c = b.color || '#b45309';
+      const cap = b.capColor || '#f59e0b';
+      const shape = b.shape || 'tall';
+      let inner = '';
+
+      if (shape === 'square') {
+        inner = `
+          <rect x="38" y="8" width="24" height="10" rx="2" fill="${cap}"/>
+          <rect x="40" y="18" width="20" height="20" fill="${c}" fill-opacity="0.9"/>
+          <path d="M40 38 L24 52 L24 118 Q24 124 30 124 L70 124 Q76 124 76 118 L76 52 L60 38 Z" fill="${c}" fill-opacity="0.9" stroke="rgba(255,255,255,0.42)" stroke-width="1.8"/>
+          <rect x="29" y="64" width="42" height="38" rx="3" fill="#161311" fill-opacity="0.86" stroke="${b.accent || '#f59e0b'}" stroke-width="1.2"/>
+          <line x1="35" y1="76" x2="65" y2="76" stroke="#fef3c7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="39" y1="84" x2="61" y2="84" stroke="${b.accent || '#f59e0b'}" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="42" y1="92" x2="58" y2="92" stroke="#d6c7b2" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="29" y1="56" x2="29" y2="112" stroke="rgba(255,255,255,0.28)" stroke-width="2.5" stroke-linecap="round"/>
+        `;
+      } else if (shape === 'round') {
+        inner = `
+          <rect x="40" y="8" width="20" height="12" rx="2" fill="${cap}"/>
+          <rect x="42" y="20" width="16" height="22" fill="${c}" fill-opacity="0.9"/>
+          <path d="M42 42 Q22 48 22 76 L22 114 Q22 124 32 124 L68 124 Q78 124 78 114 L78 76 Q78 48 58 42 Z" fill="${c}" fill-opacity="0.9" stroke="rgba(255,255,255,0.42)" stroke-width="1.8"/>
+          <rect x="28" y="68" width="44" height="34" rx="4" fill="#161311" fill-opacity="0.86" stroke="${b.accent || '#10b981'}" stroke-width="1.2"/>
+          <line x1="35" y1="80" x2="65" y2="80" stroke="#fef3c7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="40" y1="90" x2="60" y2="90" stroke="${b.accent || '#10b981'}" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M30 58 Q28 76 29 108" stroke="rgba(255,255,255,0.28)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        `;
+      } else if (shape === 'wine') {
+        inner = `
+          <rect x="42" y="6" width="16" height="16" rx="2" fill="${cap}"/>
+          <rect x="43" y="22" width="14" height="26" fill="${c}" fill-opacity="0.94"/>
+          <path d="M43 48 Q26 56 26 78 L26 118 Q26 124 32 124 L68 124 Q74 124 74 118 L74 78 Q74 56 57 48 Z" fill="${c}" fill-opacity="0.92" stroke="rgba(255,255,255,0.4)" stroke-width="1.8"/>
+          <rect x="30" y="70" width="40" height="32" rx="2" fill="#f5f0e8" fill-opacity="0.92"/>
+          <line x1="36" y1="81" x2="64" y2="81" stroke="#161311" stroke-width="2" stroke-linecap="round"/>
+          <line x1="40" y1="89" x2="60" y2="89" stroke="${b.accent || '#be123c'}" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="32" y1="62" x2="32" y2="112" stroke="rgba(255,255,255,0.25)" stroke-width="2.5" stroke-linecap="round"/>
+        `;
+      } else if (shape === 'beer') {
+        inner = `
+          <rect x="40" y="10" width="20" height="7" rx="2" fill="${cap}"/>
+          <path d="M42 17 L58 17 L60 40 L72 60 L72 116 Q72 124 64 124 L36 124 Q28 124 28 116 L28 60 L40 40 Z" fill="${c}" fill-opacity="0.92" stroke="rgba(255,255,255,0.42)" stroke-width="1.8"/>
+          <rect x="32" y="70" width="36" height="28" rx="3" fill="#161311" fill-opacity="0.86" stroke="${b.accent || '#f59e0b'}" stroke-width="1.2"/>
+          <line x1="37" y1="80" x2="63" y2="80" stroke="#fef3c7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="41" y1="88" x2="59" y2="88" stroke="${b.accent || '#f59e0b'}" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="34" y1="64" x2="34" y2="110" stroke="rgba(255,255,255,0.28)" stroke-width="2.5" stroke-linecap="round"/>
+        `;
+      } else {
+        // Tall / apothecary bottle
+        inner = `
+          <rect x="40" y="7" width="20" height="12" rx="2" fill="${cap}"/>
+          <rect x="41" y="19" width="18" height="24" fill="${c}" fill-opacity="0.88"/>
+          <path d="M41 43 Q26 48 26 66 L26 116 Q26 124 34 124 L66 124 Q74 124 74 116 L74 66 Q74 48 59 43 Z" fill="${c}" fill-opacity="0.9" stroke="rgba(255,255,255,0.44)" stroke-width="1.8"/>
+          <rect x="30" y="64" width="40" height="36" rx="3" fill="#161311" fill-opacity="0.86" stroke="${b.accent || '#f59e0b'}" stroke-width="1.2"/>
+          <line x1="36" y1="76" x2="64" y2="76" stroke="#fef3c7" stroke-width="2" stroke-linecap="round"/>
+          <line x1="40" y1="85" x2="60" y2="85" stroke="${b.accent || '#f59e0b'}" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="32" y1="58" x2="32" y2="112" stroke="rgba(255,255,255,0.28)" stroke-width="2.5" stroke-linecap="round"/>
+        `;
+      }
+
+      return `<svg viewBox="0 0 100 132" class="${sizeClass} drop-shadow-[0_12px_20px_rgba(0,0,0,0.62)] select-none" aria-label="${escapeHtml(b.name)}">${inner}</svg>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // ---------------------------------------------------------
+    // 4. LOGGING & STATS
+    // ---------------------------------------------------------
+    function getSelectedTimestamp() {
+      const toggle = document.getElementById('custom-date-toggle');
+      const input = document.getElementById('custom-date-input');
+      if (toggle.checked && input.value) {
+        const [y, m, d] = input.value.split('-').map(Number);
+        const now = new Date();
+        return new Date(y, m - 1, d, now.getHours(), now.getMinutes(), now.getSeconds()).getTime();
+      }
+      return Date.now();
+    }
+
+    function logBottle(bottleId) {
+      const bottle = getBottle(bottleId);
+      const sizeMl = getSelectedSize(bottle);
+      logs.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        bottleId,
+        sizeMl,
+        timestamp: getSelectedTimestamp()
+      });
+      saveState();
+      updateDashboard();
+      renderBottleGrid();
+      showToast(`+1 ${bottle.name} (${formatSize(sizeMl)}) logged`, bottle.accent || '#f59e0b');
+
+      setTimeout(() => {
+        const el = document.getElementById(`bottle-wrap-${bottleId}`);
+        if (el) {
+          el.classList.remove('animate-bottle-pop');
+          void el.offsetWidth;
+          el.classList.add('animate-bottle-pop');
+        }
+      }, 10);
+    }
+
+    function removeBottleLog(bottleId) {
+      let idx = -1;
+      for (let i = logs.length - 1; i >= 0; i--) {
+        if (logs[i].bottleId === bottleId) {
+          idx = i;
+          break;
+        }
+      }
+      if (idx !== -1) {
+        const removed = logs.splice(idx, 1)[0];
+        const bottle = getBottle(bottleId);
+        saveState();
+        updateDashboard();
+        renderBottleGrid();
+        showToast(`Removed 1 ${bottle.name} (${formatSize(removed.sizeMl)})`, '#a8a29e');
+      }
+    }
+
+    function undoLastLog() {
+      if (logs.length === 0) return;
+      const last = logs.pop();
+      const b = getBottle(last.bottleId);
+      saveState();
+      updateDashboard();
+      renderBottleGrid();
+      showToast(`Undid ${b.name} (${formatSize(last.sizeMl)})`, '#a8a29e');
+    }
+
+    function getCurrentMonthLogs() {
+      const now = new Date();
+      return logs.filter(l => {
+        const d = new Date(l.timestamp);
+        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+      });
+    }
+
+    function calculateStreak(entries) {
+      if (entries.length === 0) return 0;
+      const days = new Set(entries.map(e => {
+        const d = new Date(e.timestamp);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }));
+      let streak = 0;
+      let cursor = new Date();
+      cursor.setHours(0, 0, 0, 0);
+      const todayKey = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+      if (!days.has(todayKey)) cursor.setDate(cursor.getDate() - 1);
+
+      while (true) {
+        const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+        if (days.has(key)) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function getMostCommonSize(entries) {
+      if (entries.length === 0) return null;
+      const counts = {};
+      entries.forEach(e => {
+        counts[e.sizeMl] = (counts[e.sizeMl] || 0) + 1;
+      });
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      return { sizeMl: Number(sorted[0][0]), count: sorted[0][1] };
+    }
+
+    function updateDashboard() {
+      const monthLogs = getCurrentMonthLogs();
+      let moPure = 0, moUnits = 0, moVol = 0;
+      monthLogs.forEach(l => {
+        const b = getBottle(l.bottleId);
+        moPure += calcPureAlcoholMl(l.sizeMl, b.abv);
+        moUnits += calcStdUnits(l.sizeMl, b.abv);
+        moVol += l.sizeMl;
+      });
+
+      let allVol = 0;
+      const allCounts = {};
+      logs.forEach(l => {
+        allVol += l.sizeMl;
+        allCounts[l.bottleId] = (allCounts[l.bottleId] || 0) + 1;
+      });
+
+      const avgSize = logs.length > 0 ? Math.round(allVol / logs.length) : 0;
+      const topSize = getMostCommonSize(logs);
+
+      const favEntry = Object.entries(allCounts).sort((a, b) => b[1] - a[1])[0];
+
+      document.getElementById('stat-month-bottles').textContent = monthLogs.length;
+      document.getElementById('stat-alltime-bottles').textContent = `All-time: ${logs.length}`;
+      document.getElementById('stat-month-volume').textContent = (moVol / 1000).toFixed(2);
+      document.getElementById('stat-alltime-volume').textContent = `All-time: ${(allVol / 1000).toFixed(2)} L`;
+      document.getElementById('stat-month-pure').textContent = Math.round(moPure);
+      document.getElementById('stat-month-units').textContent = `${moUnits.toFixed(1)} std units`;
+      document.getElementById('stat-avg-size').textContent = avgSize;
+      document.getElementById('stat-top-size').textContent = topSize ? `Most common: ${formatSize(topSize.sizeMl)}` : 'Most common: —';
+      document.getElementById('stat-fav-bottle').textContent = favEntry ? getBottle(favEntry[0]).name : '—';
+      document.getElementById('stat-fav-count').textContent = favEntry ? `${favEntry[1]} bottle(s) logged` : 'No bottles yet';
+      document.getElementById('stat-streak').textContent = calculateStreak(logs);
+      document.getElementById('header-btn-undo').disabled = logs.length === 0;
+      document.getElementById('modal-log-count').textContent = logs.length;
+
+      const lastEl = document.getElementById('stat-last-bottle');
+      if (logs.length > 0) {
+        const latest = logs.reduce((a, b) => a.timestamp > b.timestamp ? a : b);
+        const dt = new Date(latest.timestamp);
+        lastEl.textContent = `Last: ${getBottle(latest.bottleId).name} ${formatSize(latest.sizeMl)} (${dt.toLocaleDateString()})`;
+      } else {
+        lastEl.textContent = 'Last: —';
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 5. BOTTLE GRID RENDERING
+    // ---------------------------------------------------------
+    function setFilter(filter) {
+      activeFilter = filter;
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        if (btn.dataset.filter === filter) {
+          btn.className = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-amberGold text-espresso shadow transition';
+        } else {
+          btn.className = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-100/75 hover:bg-white/10 transition';
+        }
+      });
+      renderBottleGrid();
+    }
+
+    function toggleCustomDate() {
+      const toggle = document.getElementById('custom-date-toggle');
+      const input = document.getElementById('custom-date-input');
+      if (toggle.checked) {
+        input.classList.remove('hidden');
+        if (!input.value) input.value = new Date().toISOString().split('T')[0];
+      } else {
+        input.classList.add('hidden');
+      }
+    }
+
+    function renderBottleGrid() {
+      const grid = document.getElementById('bottle-grid');
+      const empty = document.getElementById('empty-search');
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+
+      const monthLogs = getCurrentMonthLogs();
+      const moCounts = {};
+      const allCounts = {};
+      monthLogs.forEach(l => { moCounts[l.bottleId] = (moCounts[l.bottleId] || 0) + 1; });
+      logs.forEach(l => { allCounts[l.bottleId] = (allCounts[l.bottleId] || 0) + 1; });
+
+      const filtered = getAllBottles().filter(b => {
+        const matchCat = activeFilter === 'all' || b.category === activeFilter;
+        const matchQ = !q || b.name.toLowerCase().includes(q) || (b.style || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(b => {
+        const mo = moCounts[b.id] || 0;
+        const tot = allCounts[b.id] || 0;
+        const selSize = getSelectedSize(b);
+        const units = calcStdUnits(selSize, b.abv).toFixed(1);
+        const accent = b.accent || '#f59e0b';
+
+        // Include bottle's default size if custom
+        const sizeOptions = BOTTLE_SIZES.includes(b.defaultSize)
+          ? BOTTLE_SIZES
+          : [...BOTTLE_SIZES, b.defaultSize].sort((x, y) => x - y);
+
+        return `
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-between group" style="--accent-color: ${accent}; --accent-glow: ${accent}44;">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-200/55">${escapeHtml(CATEGORY_LABELS[b.category] || b.category)}</span>
+              <button onclick="openCustomImgModal('${b.id}')" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-amber-200/50 hover:text-amber-50 transition" title="Edit Bottle Image URL">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-3 my-2">
+              <div id="bottle-wrap-${b.id}" class="bottle-svg-wrap shrink-0 w-16 h-28 flex items-center justify-center">
+                ${renderBottleVisual(b, 'w-16 h-28')}
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="font-display font-bold text-lg text-amber-50 leading-tight truncate">${escapeHtml(b.name)}</h3>
+                <p class="text-[11px] text-amber-200/55 mt-0.5 truncate">${escapeHtml(b.style || 'House Bottle')}</p>
+                <div class="mt-2 flex flex-wrap gap-1.5 text-[10px] font-semibold">
+                  <span class="px-2 py-0.5 rounded-full bg-espresso border border-amber-100/10 text-amberGold">${b.abv}% ABV</span>
+                  <span class="px-2 py-0.5 rounded-full bg-espresso border border-amber-100/10 text-amber-200/75">${units} std u</span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-1.5">
+                  <span class="font-display text-2xl font-bold" style="color: ${mo > 0 ? accent : '#78716c'}">${mo}</span>
+                  <span class="text-[11px] text-amber-200/45">mo • ${tot} total</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottle Size Selector -->
+            <div class="mt-2 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-[10px] uppercase tracking-wider text-amber-200/55 font-semibold" for="size-${b.id}">Bottle Size</label>
+                <select id="size-${b.id}" onchange="setSelectedSize('${b.id}', this.value)" class="px-2.5 py-1 rounded-lg bg-espresso border border-amber-100/15 text-xs font-semibold text-amberGold focus:outline-none focus:border-amberGold cursor-pointer">
+                  ${sizeOptions.map(sz => `<option value="${sz}" ${sz === selSize ? 'selected' : ''}>${formatSize(sz)}</option>`).join('')}
+                </select>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button onclick="removeBottleLog('${b.id}')" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-100/10 text-amber-100/80 font-bold text-lg flex items-center justify-center transition disabled:opacity-30" ${tot === 0 ? 'disabled' : ''} title="Remove 1 Bottle">−</button>
+                <button onclick="logBottle('${b.id}')" class="flex-1 h-10 rounded-xl font-semibold text-xs text-espresso bg-amberGold hover:bg-amber-400 active:scale-95 shadow-lg transition flex items-center justify-center gap-1.5">
+                  <span class="font-bold text-sm">+1 Bottle</span>
+                  <span class="opacity-80">(${formatSize(selSize)})</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------------------------------------------------------
+    // 6. WRAPPED VIEW & STORY DECK
+    // ---------------------------------------------------------
+    function switchView(view) {
+      const tracker = document.getElementById('view-tracker');
+      const wrapped = document.getElementById('view-wrapped');
+      const tabT = document.getElementById('tab-tracker');
+      const tabW = document.getElementById('tab-wrapped');
+
+      if (view === 'tracker') {
+        tracker.classList.remove('hidden');
+        wrapped.classList.add('hidden');
+        tabT.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-amberGold text-espresso shadow';
+        tabW.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-amber-100/70 hover:text-amber-50 flex items-center gap-1.5';
+      } else {
+        tracker.classList.add('hidden');
+        wrapped.classList.remove('hidden');
+        tabW.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-amberGold text-espresso shadow flex items-center gap-1.5';
+        tabT.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 text-amber-100/70 hover:text-amber-50';
+        populatePeriodSelectors();
+        renderWrapped();
+      }
+    }
+
+    function populatePeriodSelectors() {
+      const monthSel = document.getElementById('wrapped-month-select');
+      const yearSel = document.getElementById('wrapped-year-select');
+      const now = new Date();
+
+      if (monthSel.options.length === 0) {
+        MONTH_NAMES.forEach((m, i) => {
+          const opt = document.createElement('option');
+          opt.value = i;
+          opt.textContent = m;
+          monthSel.appendChild(opt);
+        });
+        monthSel.value = now.getMonth();
+      }
+
+      const yearsSet = new Set([now.getFullYear(), 2026, 2025]);
+      logs.forEach(l => yearsSet.add(new Date(l.timestamp).getFullYear()));
+      const years = Array.from(yearsSet).sort((a, b) => b - a);
+      const prevYear = yearSel.value || String(now.getFullYear());
+      yearSel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+      yearSel.value = years.includes(Number(prevYear)) ? prevYear : String(now.getFullYear());
+    }
+
+    function setWrappedMode(mode) {
+      wrappedMode = mode;
+      const btnM = document.getElementById('wrapped-mode-monthly');
+      const btnY = document.getElementById('wrapped-mode-yearly');
+      const monthSel = document.getElementById('wrapped-month-select');
+
+      if (mode === 'monthly') {
+        btnM.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-amberGold text-espresso shadow transition';
+        btnY.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-amber-100/70 hover:text-amber-50 transition';
+        monthSel.classList.remove('hidden');
+      } else {
+        btnY.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-amberGold text-espresso shadow transition';
+        btnM.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-amber-100/70 hover:text-amber-50 transition';
+        monthSel.classList.add('hidden');
+      }
+      currentSlide = 0;
+      renderWrapped();
+    }
+
+    function toggleWrappedGrid() {
+      isWrappedGrid = !isWrappedGrid;
+      document.getElementById('grid-toggle-label').textContent = isWrappedGrid ? 'Story View' : 'Grid Summary';
+      renderWrapped();
+    }
+
+    function computeWrappedStats() {
+      const year = Number(document.getElementById('wrapped-year-select').value);
+      const month = Number(document.getElementById('wrapped-month-select').value);
+      const periodLabel = wrappedMode === 'monthly' ? `${MONTH_NAMES[month]} ${year}` : `${year} Full Year`;
+
+      const filtered = logs.filter(l => {
+        const d = new Date(l.timestamp);
+        if (d.getFullYear() !== year) return false;
+        return wrappedMode === 'yearly' ? true : d.getMonth() === month;
+      });
+
+      const total = filtered.length;
+      let totalVolMl = 0, totalUnits = 0, totalPureMl = 0;
+      const bCounts = {};
+      const sizeCounts = {};
+      const dayCounts = [0, 0, 0, 0, 0, 0, 0];
+      const monthCounts = new Array(12).fill(0);
+
+      filtered.forEach(l => {
+        const b = getBottle(l.bottleId);
+        totalVolMl += l.sizeMl;
+        totalPureMl += calcPureAlcoholMl(l.sizeMl, b.abv);
+        totalUnits += calcStdUnits(l.sizeMl, b.abv);
+        bCounts[b.id] = (bCounts[b.id] || 0) + 1;
+        sizeCounts[l.sizeMl] = (sizeCounts[l.sizeMl] || 0) + 1;
+        const dt = new Date(l.timestamp);
+        dayCounts[dt.getDay()]++;
+        monthCounts[dt.getMonth()]++;
+      });
+
+      const sortedBottles = Object.entries(bCounts)
+        .map(([id, count]) => ({ bottle: getBottle(id), count, pct: total ? Math.round((count / total) * 100) : 0 }))
+        .sort((a, b) => b.count - a.count);
+
+      const sortedSizes = Object.entries(sizeCounts)
+        .map(([sizeMl, count]) => ({ sizeMl: Number(sizeMl), label: formatSize(Number(sizeMl)), count, pct: total ? Math.round((count / total) * 100) : 0 }))
+        .sort((a, b) => b.count - a.count);
+
+      const topBottle = sortedBottles[0] || null;
+      const topSize = sortedSizes[0] || null;
+      const avgSize = total ? Math.round(totalVolMl / total) : 0;
+      const peakDay = DAY_NAMES[dayCounts.indexOf(Math.max(...dayCounts))];
+      const peakMonth = MONTH_NAMES[monthCounts.indexOf(Math.max(...monthCounts))];
+
+      const personas = {
+        whisky: { title: 'The Top-Shelf Collector', desc: 'Full bottles of aged character and oak warmth. Built for long evenings.', icon: '🥃' },
+        gin: { title: 'The Botanical Curator', desc: 'Crisp juniper bottles always chilled and ready for the weekend.', icon: '🌿' },
+        vodka: { title: 'The Clean Classicist', desc: 'Crystal-clear bottles, sharp standards, and effortless versatility.', icon: '❄️' },
+        rum: { title: 'The Spiced Voyager', desc: 'Warm molasses notes and golden bottles that keep the energy moving.', icon: '⛵' },
+        tequila: { title: 'The Agave Purist', desc: 'Bold highland bottles bought for nights worth remembering.', icon: '🌵' },
+        wine: { title: 'The Cellar Regular', desc: 'Uncorking full 750ml vintages with timeless composure.', icon: '🍾' },
+        beer: { title: 'The Crate Captain', desc: 'Crisp lager and cider bottles stacked cold for the whole crew.', icon: '🍻' },
+        liqueur: { title: 'The Velvet Host', desc: 'Rich cream and spiced bottles saved for the finest finishes.', icon: '✨' }
+      };
+
+      const topCat = topBottle ? topBottle.bottle.category : 'whisky';
+
+      return {
+        periodLabel,
+        total,
+        volumeL: (totalVolMl / 1000).toFixed(2),
+        totalPureMl: Math.round(totalPureMl),
+        totalUnits: totalUnits.toFixed(1),
+        avgSize,
+        topSize,
+        topBottle,
+        sortedSizes,
+        peakDay,
+        peakMonth,
+        persona: personas[topCat] || personas.whisky
+      };
+    }
+
+    function renderWrapped() {
+      const stats = computeWrappedStats();
+      lastWrappedStats = stats;
+
+      const empty = document.getElementById('wrapped-empty');
+      const storyWrap = document.getElementById('wrapped-story-wrapper');
+      const gridWrap = document.getElementById('wrapped-grid-wrapper');
+
+      if (stats.total === 0) {
+        empty.classList.remove('hidden');
+        storyWrap.classList.add('hidden');
+        gridWrap.classList.add('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      if (isWrappedGrid) {
+        storyWrap.classList.add('hidden');
+        gridWrap.classList.remove('hidden');
+        gridWrap.innerHTML = [0, 1, 2, 3, 4].map(i => `
+          <div class="glass rounded-3xl p-5 min-h-[420px] flex flex-col border border-amber-100/10">${buildSlideHTML(i, stats)}</div>
+        `).join('');
+      } else {
+        storyWrap.classList.remove('hidden');
+        gridWrap.classList.add('hidden');
+        renderStorySlide(stats);
+      }
+    }
+
+    function buildSlideHTML(idx, s) {
+      if (idx === 0) {
+        return `
+          <div class="flex-1 flex flex-col justify-between slide-enter text-center">
+            <div class="pt-4">
+              <span class="text-[11px] font-bold uppercase tracking-[0.2em] px-3 py-1 rounded-full bg-amberGold/15 text-amberGold border border-amberGold/30">${s.periodLabel}</span>
+              <h2 class="font-display text-2xl font-bold text-amber-50 mt-5">Your Cellar Recap</h2>
+            </div>
+            <div class="my-6">
+              <p class="text-xs uppercase tracking-widest text-amber-200/55">Total Bottles Logged</p>
+              <div class="font-display text-8xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amberGold to-copper leading-none my-2">${s.total}</div>
+              <p class="text-sm text-amber-100/80 mt-3">That's <strong class="text-amberGold">${s.volumeL} Liters</strong> across whole bottles.</p>
+            </div>
+            <div class="glass rounded-2xl p-4 grid grid-cols-2 gap-3 text-left">
+              <div><p class="text-[10px] uppercase tracking-wider text-amber-200/55">Avg Bottle Size</p><p class="font-display text-xl font-bold text-amber-50 mt-0.5">${formatSize(s.avgSize)}</p></div>
+              <div><p class="text-[10px] uppercase tracking-wider text-amber-200/55">Std Units</p><p class="font-display text-xl font-bold text-amberGold mt-0.5">${s.totalUnits}</p></div>
+            </div>
+          </div>
+        `;
+      }
+      if (idx === 1) {
+        const t = s.topBottle;
+        return `
+          <div class="flex-1 flex flex-col justify-between slide-enter text-center">
+            <div class="pt-4"><span class="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-200/70">#1 Favorite Bottle</span></div>
+            <div class="my-4 relative flex flex-col items-center">
+              <div class="absolute w-40 h-40 rounded-full blur-3xl opacity-45" style="background: ${t.bottle.accent || '#f59e0b'};"></div>
+              <div class="relative z-10 mb-3">${renderBottleVisual(t.bottle, 'w-24 h-40')}</div>
+              <h2 class="font-display text-3xl font-bold text-amber-50 relative z-10">${escapeHtml(t.bottle.name)}</h2>
+              <p class="text-xs uppercase tracking-widest text-amberGold mt-1 relative z-10">${escapeHtml(CATEGORY_LABELS[t.bottle.category] || t.bottle.category)} • ${t.bottle.abv}% ABV</p>
+            </div>
+            <div class="glass rounded-2xl p-4 flex items-center justify-around">
+              <div><p class="font-display text-3xl font-bold text-amber-50">${t.count}</p><p class="text-[11px] text-amber-200/55">bottles</p></div>
+              <div class="w-px h-10 bg-amber-100/15"></div>
+              <div><p class="font-display text-3xl font-bold text-amberGold">${t.pct}%</p><p class="text-[11px] text-amber-200/55">of total</p></div>
+            </div>
+          </div>
+        `;
+      }
+      if (idx === 2) {
+        const max = s.sortedSizes[0]?.count || 1;
+        return `
+          <div class="flex-1 flex flex-col justify-between slide-enter">
+            <div class="pt-4 text-center">
+              <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-amberGold">Bottle Size Breakdown</span>
+              <h2 class="font-display text-2xl font-bold text-amber-50 mt-1">Sizes You Picked</h2>
+            </div>
+            <div class="space-y-4 my-6">
+              ${s.sortedSizes.slice(0, 6).map(item => `
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1.5">
+                    <span class="text-amber-50">${item.label} bottle</span>
+                    <span class="text-amber-200/75">${item.count} (${item.pct}%)</span>
+                  </div>
+                  <div class="h-3 w-full rounded-full bg-white/10 overflow-hidden">
+                    <div class="h-full rounded-full bar-fill bg-gradient-to-r from-copper via-amberGold to-amber-300" style="width: ${Math.max(8, Math.round((item.count / max) * 100))}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <p class="text-center text-xs text-amber-200/50">Most common: <strong class="text-amberGold">${s.topSize ? s.topSize.label : '—'}</strong></p>
+          </div>
+        `;
+      }
+      if (idx === 3) {
+        return `
+          <div class="flex-1 flex flex-col justify-between slide-enter text-center">
+            <div class="pt-4">
+              <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-amberGold">Volume &amp; Rhythm</span>
+              <h2 class="font-display text-2xl font-bold text-amber-50 mt-1">Your Bottle Stats</h2>
+            </div>
+            <div class="grid grid-cols-2 gap-3 my-6 text-left">
+              <div class="glass rounded-2xl p-4"><p class="text-[10px] uppercase tracking-wider text-amber-200/55">Pure Alcohol</p><p class="font-display text-3xl font-bold text-amberGold mt-1">${s.totalPureMl} ml</p></div>
+              <div class="glass rounded-2xl p-4"><p class="text-[10px] uppercase tracking-wider text-amber-200/55">Total Volume</p><p class="font-display text-3xl font-bold text-amber-50 mt-1">${s.volumeL} L</p></div>
+              <div class="glass rounded-2xl p-4"><p class="text-[10px] uppercase tracking-wider text-amber-200/55">Peak Day</p><p class="font-display text-xl font-bold text-orange-300 mt-1">${s.peakDay}</p></div>
+              <div class="glass rounded-2xl p-4"><p class="text-[10px] uppercase tracking-wider text-amber-200/55">${wrappedMode === 'yearly' ? 'Peak Month' : 'Top Size'}</p><p class="font-display text-xl font-bold text-emerald-400 mt-1">${wrappedMode === 'yearly' ? s.peakMonth : (s.topSize ? s.topSize.label : '—')}</p></div>
+            </div>
+            <p class="text-xs text-amber-200/55">Computed exclusively from logged whole bottles &amp; exact bottle sizes.</p>
+          </div>
+        `;
+      }
+      return `
+        <div class="flex-1 flex flex-col justify-between slide-enter text-center">
+          <div class="pt-4">
+            <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-amberGold">Your Persona</span>
+            <h2 class="font-display text-2xl font-bold text-amber-50 mt-1">Chipli Chipli Poster</h2>
+          </div>
+          <div class="glass rounded-3xl p-5 my-3 border border-amberGold/25 space-y-3">
+            <div class="text-4xl">${s.persona.icon}</div>
+            <h3 class="font-display text-2xl font-bold text-amberGold italic">${s.persona.title}</h3>
+            <p class="text-xs text-amber-100/75 leading-relaxed">${s.persona.desc}</p>
+            <div class="grid grid-cols-3 gap-2 pt-3 border-t border-amber-100/10 text-xs">
+              <div><p class="text-amber-200/50">Bottles</p><strong class="text-amber-50 text-base">${s.total}</strong></div>
+              <div><p class="text-amber-200/50">Volume</p><strong class="text-amber-50 text-base">${s.volumeL}L</strong></div>
+              <div><p class="text-amber-200/50">Top Size</p><strong class="text-amberGold text-base">${s.topSize ? s.topSize.label : '—'}</strong></div>
+            </div>
+          </div>
+          <button onclick="downloadWrappedPNG()" class="w-full py-3 rounded-xl bg-gradient-to-r from-copper via-amberGold to-amberDeep text-espresso font-bold text-sm shadow-glowAmber hover:opacity-95 transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Wrapped Card (PNG)
+          </button>
+        </div>
+      `;
+    }
+
+    function renderStorySlide(stats) {
+      document.getElementById('story-progress').innerHTML = [0, 1, 2, 3, 4].map(i => `
+        <button onclick="goToSlide(${i})" class="h-1 flex-1 rounded-full transition-all ${i <= currentSlide ? 'bg-amberGold' : 'bg-white/20'}"></button>
+      `).join('');
+      document.getElementById('story-slide-content').innerHTML = buildSlideHTML(currentSlide, stats);
+    }
+
+    function nextSlide() { currentSlide = (currentSlide + 1) % 5; if (lastWrappedStats) renderStorySlide(lastWrappedStats); }
+    function prevSlide() { currentSlide = (currentSlide - 1 + 5) % 5; if (lastWrappedStats) renderStorySlide(lastWrappedStats); }
+    function goToSlide(i) { currentSlide = i; if (lastWrappedStats) renderStorySlide(lastWrappedStats); }
+
+    document.addEventListener('keydown', e => {
+      if (!document.getElementById('view-wrapped').classList.contains('hidden') && !isWrappedGrid) {
+        if (e.key === 'ArrowRight') nextSlide();
+        if (e.key === 'ArrowLeft') prevSlide();
+      }
+    });
+
+    // ---------------------------------------------------------
+    // 7. DOWNLOAD PNG POSTER
+    // ---------------------------------------------------------
+    function downloadWrappedPNG() {
+      const s = lastWrappedStats;
+      if (!s) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+      grad.addColorStop(0, '#0f0d0c');
+      grad.addColorStop(0.55, '#1e1612');
+      grad.addColorStop(1, '#2d1212');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      const orb = ctx.createRadialGradient(850, 220, 20, 850, 220, 480);
+      orb.addColorStop(0, 'rgba(245, 158, 11, 0.28)');
+      orb.addColorStop(1, 'transparent');
+      ctx.fillStyle = orb;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = 'bold 56px Georgia, serif';
+      ctx.fillText('Chipli Chipli', 80, 120);
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(720, 74, 280, 56);
+      ctx.fillStyle = '#0f0d0c';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(s.periodLabel.toUpperCase(), 860, 112);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = '#d6c7b2';
+      ctx.font = '600 28px sans-serif';
+      ctx.fillText('TOTAL BOTTLES LOGGED', 80, 260);
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = 'bold 200px Georgia, serif';
+      ctx.fillText(String(s.total), 75, 445);
+
+      ctx.fillStyle = '#f5f0e8';
+      ctx.font = '600 36px sans-serif';
+      ctx.fillText(`${s.volumeL} Liters  •  ${s.totalUnits} Standard Units  •  Avg ${formatSize(s.avgSize)}`, 80, 520);
+
+      ctx.fillStyle = 'rgba(255,248,235,0.06)';
+      ctx.fillRect(80, 580, 920, 210);
+      ctx.fillStyle = '#d6c7b2';
+      ctx.font = '600 24px sans-serif';
+      ctx.fillText('#1 FAVORITE BOTTLE', 120, 640);
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = 'bold 54px Georgia, serif';
+      ctx.fillText(s.topBottle ? s.topBottle.bottle.name : '—', 120, 715);
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = '500 28px sans-serif';
+      ctx.fillText(s.topBottle ? `${s.topBottle.count} bottles (${s.topBottle.pct}% of total)` : '', 120, 760);
+
+      const box = (x, y, label, val) => {
+        ctx.fillStyle = 'rgba(255,248,235,0.05)';
+        ctx.fillRect(x, y, 440, 150);
+        ctx.fillStyle = '#d6c7b2';
+        ctx.font = '600 22px sans-serif';
+        ctx.fillText(label, x + 36, y + 52);
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = 'bold 42px Georgia, serif';
+        ctx.fillText(val, x + 36, y + 112);
+      };
+      box(80, 840, 'MOST COMMON SIZE', s.topSize ? s.topSize.label : '—');
+      box(560, 840, 'PEAK DAY', s.peakDay);
+
+      ctx.fillStyle = '#a8a29e';
+      ctx.font = '500 24px sans-serif';
+      ctx.fillText('Chipli Chipli • Bottle Tracker & Wrapped • Drink Responsibly', 80, 1270);
+
+      const a = document.createElement('a');
+      a.download = `Chipli-Chipli-Wrapped-${s.periodLabel.replace(/\s+/g, '-')}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast('Wrapped PNG downloaded!', '#f59e0b');
+    }
+
+    // ---------------------------------------------------------
+    // 8. MODALS, BACKUP, DEMO DATA
+    // ---------------------------------------------------------
+    function openSettingsModal() {
+      document.getElementById('modal-log-count').textContent = logs.length;
+      document.getElementById('clear-confirm-box').classList.add('hidden');
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+    function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
+    function promptClearData() { document.getElementById('clear-confirm-box').classList.remove('hidden'); }
+    function cancelClearData() { document.getElementById('clear-confirm-box').classList.add('hidden'); }
+    function confirmClearAllData() {
+      logs = []; customBottles = []; customImages = {}; selectedSizes = {};
+      saveState();
+      updateDashboard(); renderBottleGrid();
+      if (!document.getElementById('view-wrapped').classList.contains('hidden')) renderWrapped();
+      closeSettingsModal();
+      showToast('All Chipli Chipli data cleared.', '#ef4444');
+    }
+
+    function exportJSON() {
+      const payload = { version: 2, exportedAt: new Date().toISOString(), logs, customBottles, customImages };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'chipli-chipli-bottles-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported!', '#f59e0b');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.logs)) logs = data.logs;
+          if (Array.isArray(data.customBottles)) customBottles = data.customBottles;
+          if (data.customImages && typeof data.customImages === 'object') customImages = data.customImages;
+          saveState();
+          updateDashboard(); renderBottleGrid(); populatePeriodSelectors();
+          if (!document.getElementById('view-wrapped').classList.contains('hidden')) renderWrapped();
+          closeSettingsModal();
+          showToast('Backup restored!', '#10b981');
+        } catch {
+          showToast('Invalid JSON file.', '#ef4444');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function loadDemoData() {
+      const ids = ['jameson', 'jameson', 'johnniewalker', 'gilbeys', 'tanqueray', 'smirnoff', 'captainmorgan', 'josecuervo', 'fourcousins', 'tusker', 'savanna', 'baileys'];
+      const sizes = [250, 350, 500, 700, 750, 750, 750, 1000];
+      const demo = [];
+      for (let m = 0; m < 12; m++) {
+        const n = 4 + Math.floor(Math.random() * 6);
+        for (let i = 0; i < n; i++) {
+          const day = 1 + Math.floor(Math.random() * 27);
+          const bottleId = ids[Math.floor(Math.random() * ids.length)];
+          const b = getBottle(bottleId);
+          const sizeMl = b.category === 'beer' ? (Math.random() > 0.4 ? 500 : 330) : sizes[Math.floor(Math.random() * sizes.length)];
+          demo.push({
+            id: `demo-${m}-${i}-${Math.random().toString(36).slice(2, 5)}`,
+            bottleId,
+            sizeMl,
+            timestamp: new Date(2026, m, day, 18 + Math.floor(Math.random() * 5), Math.floor(Math.random() * 60)).getTime()
+          });
+        }
+      }
+      demo.sort((a, b) => a.timestamp - b.timestamp);
+      logs = demo;
+      saveState();
+      updateDashboard(); renderBottleGrid(); populatePeriodSelectors();
+      if (!document.getElementById('view-wrapped').classList.contains('hidden')) renderWrapped();
+      showToast(`Loaded ${logs.length} sample bottles for 2026!`, '#f59e0b');
+    }
+
+    // Custom Image Modal
+    function openCustomImgModal(id) {
+      editingImgBottleId = id;
+      document.getElementById('custom-img-bottle-name').textContent = getBottle(id).name;
+      document.getElementById('custom-img-url-input').value = customImages[id] || '';
+      document.getElementById('custom-img-modal').classList.remove('hidden');
+    }
+    function closeCustomImgModal() { document.getElementById('custom-img-modal').classList.add('hidden'); }
+    function saveCustomImage() {
+      const url = document.getElementById('custom-img-url-input').value.trim();
+      if (url) customImages[editingImgBottleId] = url;
+      else delete customImages[editingImgBottleId];
+      saveState(); renderBottleGrid(); closeCustomImgModal();
+      showToast('Bottle image updated!', '#f59e0b');
+    }
+    function clearCustomImage() {
+      delete customImages[editingImgBottleId];
+      saveState(); renderBottleGrid(); closeCustomImgModal();
+      showToast('Reverted to default bottle SVG.', '#a8a29e');
+    }
+
+    // Add Custom Bottle Modal
+    function openAddBottleModal() { document.getElementById('add-bottle-modal').classList.remove('hidden'); }
+    function closeAddBottleModal() { document.getElementById('add-bottle-modal').classList.add('hidden'); }
+    function submitCustomBottle(e) {
+      e.preventDefault();
+      const name = document.getElementById('cb-name').value.trim();
+      const category = document.getElementById('cb-category').value;
+      const color = document.getElementById('cb-color').value;
+      const defaultSize = Math.max(50, Number(document.getElementById('cb-size').value) || 750);
+      const abv = Math.max(0, Number(document.getElementById('cb-abv').value) || 0);
+      const style = document.getElementById('cb-style').value.trim() || 'Custom Bottle';
+      const imgUrl = document.getElementById('cb-img').value.trim();
+      const id = 'custom-' + Date.now().toString(36);
+
+      customBottles.push({ id, name, style, category, defaultSize, abv, color, accent: color, shape: category === 'wine' ? 'wine' : category === 'beer' ? 'beer' : 'tall' });
+      if (imgUrl) customImages[id] = imgUrl;
+      saveState();
+      renderBottleGrid();
+      closeAddBottleModal();
+      e.target.reset();
+      showToast(`Added ${name} (${formatSize(defaultSize)}) to cellar!`, color);
+    }
+
+    // Toast Notification
+    function showToast(msg, color = '#f59e0b') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'glass px-4 py-2.5 rounded-xl text-xs font-semibold text-amber-50 shadow-xl flex items-center gap-2.5 transform translate-y-2 opacity-0 transition-all duration-300 border border-amber-100/15';
+      el.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${color}"></span><span>${escapeHtml(msg)}</span>`;
+      c.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateDashboard();
+      renderBottleGrid();
+      populatePeriodSelectors();
+    });
+  </script>
+</body>
+</html>
