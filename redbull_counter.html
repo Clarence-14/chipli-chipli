@@ -961,16 +961,6 @@
       };
       logs.push(entry);
       saveLogs();
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({
-          type: 'SYNC_DRINK_LOG',
-          app_type: 'redbull',
-          item_id: flavorId,
-          item_name: flavor.name,
-          quantity: 1,
-          amount_ml: flavorId === 'original_330' ? 330 : 250
-        }, '*');
-      }
       updateDashboard();
       renderFlavorGrid();
 
