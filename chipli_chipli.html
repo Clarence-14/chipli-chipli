@@ -753,6 +753,16 @@
         timestamp: getSelectedTimestamp()
       });
       saveState();
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: 'SYNC_DRINK_LOG',
+          app_type: 'chipli',
+          item_id: bottleId,
+          item_name: bottle.name,
+          quantity: 1,
+          amount_ml: sizeMl
+        }, '*');
+      }
       updateDashboard();
       renderBottleGrid();
       showToast(`+1 ${bottle.name} (${formatSize(sizeMl)}) logged`, bottle.accent || '#f59e0b');
@@ -790,6 +800,16 @@
       const last = logs.pop();
       const b = getBottle(last.bottleId);
       saveState();
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: 'SYNC_DRINK_LOG',
+          app_type: 'chipli',
+          item_id: bottleId,
+          item_name: bottle.name,
+          quantity: 1,
+          amount_ml: sizeMl
+        }, '*');
+      }
       updateDashboard();
       renderBottleGrid();
       showToast(`Undid ${b.name} (${formatSize(last.sizeMl)})`, '#a8a29e');
@@ -1388,6 +1408,16 @@
     function confirmClearAllData() {
       logs = []; customBottles = []; customImages = {}; selectedSizes = {};
       saveState();
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: 'SYNC_DRINK_LOG',
+          app_type: 'chipli',
+          item_id: bottleId,
+          item_name: bottle.name,
+          quantity: 1,
+          amount_ml: sizeMl
+        }, '*');
+      }
       updateDashboard(); renderBottleGrid();
       if (!document.getElementById('view-wrapped').classList.contains('hidden')) renderWrapped();
       closeSettingsModal();
@@ -1451,6 +1481,16 @@
       demo.sort((a, b) => a.timestamp - b.timestamp);
       logs = demo;
       saveState();
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: 'SYNC_DRINK_LOG',
+          app_type: 'chipli',
+          item_id: bottleId,
+          item_name: bottle.name,
+          quantity: 1,
+          amount_ml: sizeMl
+        }, '*');
+      }
       updateDashboard(); renderBottleGrid(); populatePeriodSelectors();
       if (!document.getElementById('view-wrapped').classList.contains('hidden')) renderWrapped();
       showToast(`Loaded ${logs.length} sample bottles for 2026!`, '#f59e0b');

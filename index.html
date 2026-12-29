@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -135,6 +136,132 @@
     .app-frame.active {
       display: block;
     }
+
+    .account-btn {
+      margin-left: auto;
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 8, 18, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: #0F172A;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 20px;
+      color: #F8FAFC;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #CBD5E1;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #070B14;
+      color: #F8FAFC;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: #38BDF8;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #FF1E56 0%, #00D4FF 100%);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #F8FAFC;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .friend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 8px;
+    }
+
+    .status-msg {
+      font-size: 0.82rem;
+      margin-top: 8px;
+      color: #38BDF8;
+      min-height: 18px;
+    }
   </style>
 </head>
 <body>
@@ -160,6 +287,13 @@
       >
         Chipli Chipli
       </button>
+      <button
+        type="button"
+        id="btn-account-modal"
+        class="tab-btn account-btn"
+      >
+        Sign In / Friends
+      </button>
     </nav>
 
     <main class="frames-container">
@@ -178,6 +312,58 @@
         role="tabpanel"
       ></iframe>
     </main>
+  </div>
+
+  <!-- Account & Friends Modal -->
+  <div id="account-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="account-modal-title" class="modal-title">Account &amp; Friends</h2>
+        <button type="button" id="btn-close-modal" class="close-btn" aria-label="Close">&times;</button>
+      </div>
+
+      <!-- Auth View -->
+      <div id="auth-view">
+        <div class="field-group">
+          <input id="auth-username" class="field-input" type="text" placeholder="Username (for Sign Up, e.g. claro)" />
+          <input id="auth-email" class="field-input" type="email" placeholder="Email address" />
+          <input id="auth-password" class="field-input" type="password" placeholder="Password (min 6 chars)" />
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="btn-signin" class="btn-primary">Sign In</button>
+          <button type="button" id="btn-signup" class="btn-secondary" style="white-space:nowrap;">Create Account</button>
+        </div>
+        <p id="auth-status" class="status-msg"></p>
+      </div>
+
+      <!-- Friends View -->
+      <div id="friends-view" style="display:none;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+          <div>
+            <div style="font-size:0.8rem; color:#94A3B8;">Signed in as</div>
+            <div id="profile-username-label" style="font-weight:700; color:#38BDF8;">@user</div>
+          </div>
+          <button type="button" id="btn-signout" class="btn-secondary">Sign Out</button>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input id="friend-username-input" class="field-input" type="text" placeholder="Add friend by @username" />
+          <button type="button" id="btn-add-friend" class="btn-secondary" style="white-space:nowrap; background:#0284C7; border-color:#38BDF8;">Add</button>
+        </div>
+        <p id="friends-status" class="status-msg"></p>
+
+        <div id="pending-requests-section" style="display:none; margin-top:12px;">
+          <div style="font-size:0.8rem; font-weight:700; color:#FBBF24; margin-bottom:6px;">Pending Requests</div>
+          <div id="pending-requests-list"></div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; margin:14px 0 8px;">
+          <div style="font-size:0.85rem; font-weight:700; color:#E2E8F0;">Friends' Drinking Stats</div>
+          <button type="button" id="btn-refresh-friends" class="btn-secondary">Refresh</button>
+        </div>
+        <div id="friends-stats-list"></div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -217,6 +403,236 @@
           switchTab(saved);
         }
       } catch (_) {}
+
+      // -------------------------------------------------------
+      // Supabase Auth, Friends & Drink Sync
+      // -------------------------------------------------------
+      const SUPABASE_URL = 'https://tioaztpbhrgcnlibvaad.supabase.co';
+      const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRpb2F6dHBiaHJnY25saWJ2YWFkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NTY0MTksImV4cCI6MjExNDEzMjQxOX0.8IPeYb_c_iADeL9owQbEROfAdEp7dY_SQ-WraFgIa4U';
+      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      const modal = document.getElementById('account-modal');
+      const btnAccount = document.getElementById('btn-account-modal');
+      const btnCloseModal = document.getElementById('btn-close-modal');
+      const authView = document.getElementById('auth-view');
+      const friendsView = document.getElementById('friends-view');
+      const authStatus = document.getElementById('auth-status');
+      const friendsStatus = document.getElementById('friends-status');
+      const profileLabel = document.getElementById('profile-username-label');
+
+      let currentUser = null;
+      let currentProfile = null;
+
+      btnAccount.addEventListener('click', () => {
+        modal.classList.add('open');
+        if (currentUser) loadFriendsData();
+      });
+      btnCloseModal.addEventListener('click', () => modal.classList.remove('open'));
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('open');
+      });
+
+      async function refreshSession() {
+        const { data: { session } } = await sb.auth.getSession();
+        currentUser = session ? session.user : null;
+        if (currentUser) {
+          const { data: prof } = await sb
+            .from('profiles')
+            .select('*')
+            .eq('id', currentUser.id)
+            .maybeSingle();
+          currentProfile = prof;
+          btnAccount.textContent = prof ? `@${prof.username}` : 'Account';
+          profileLabel.textContent = prof ? `@${prof.username}` : currentUser.email;
+          authView.style.display = 'none';
+          friendsView.style.display = 'block';
+          loadFriendsData();
+        } else {
+          currentProfile = null;
+          btnAccount.textContent = 'Sign In / Friends';
+          authView.style.display = 'block';
+          friendsView.style.display = 'none';
+        }
+      }
+
+      document.getElementById('btn-signup').addEventListener('click', async () => {
+        const username = document.getElementById('auth-username').value.trim().toLowerCase().replace(/^@/, '');
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+        if (!username || username.length < 3) {
+          authStatus.textContent = 'Enter a username (at least 3 characters).';
+          return;
+        }
+        if (!email || password.length < 6) {
+          authStatus.textContent = 'Enter a valid email and password (6+ chars).';
+          return;
+        }
+        authStatus.textContent = 'Creating account...';
+        const { data, error } = await sb.auth.signUp({ email, password });
+        if (error) {
+          authStatus.textContent = error.message;
+          return;
+        }
+        if (data.user) {
+          const { error: profErr } = await sb.from('profiles').insert({
+            id: data.user.id,
+            username,
+            display_name: username,
+          });
+          if (profErr) {
+            authStatus.textContent = profErr.message;
+            return;
+          }
+        }
+        authStatus.textContent = 'Account created!';
+        await refreshSession();
+      });
+
+      document.getElementById('btn-signin').addEventListener('click', async () => {
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+        authStatus.textContent = 'Signing in...';
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          authStatus.textContent = error.message;
+          return;
+        }
+        authStatus.textContent = '';
+        await refreshSession();
+      });
+
+      document.getElementById('btn-signout').addEventListener('click', async () => {
+        await sb.auth.signOut();
+        await refreshSession();
+      });
+
+      document.getElementById('btn-add-friend').addEventListener('click', async () => {
+        const targetUsername = document.getElementById('friend-username-input').value.trim().toLowerCase().replace(/^@/, '');
+        if (!targetUsername || !currentUser) return;
+        friendsStatus.textContent = 'Looking up user...';
+        const { data: target, error: findErr } = await sb
+          .from('profiles')
+          .select('id, username')
+          .eq('username', targetUsername)
+          .maybeSingle();
+        if (findErr || !target) {
+          friendsStatus.textContent = `User @${targetUsername} not found.`;
+          return;
+        }
+        if (target.id === currentUser.id) {
+          friendsStatus.textContent = 'You cannot add yourself.';
+          return;
+        }
+        const { error: reqErr } = await sb.from('friendships').insert({
+          requester_id: currentUser.id,
+          addressee_id: target.id,
+          status: 'pending',
+        });
+        if (reqErr) {
+          friendsStatus.textContent = reqErr.message;
+          return;
+        }
+        document.getElementById('friend-username-input').value = '';
+        friendsStatus.textContent = `Friend request sent to @${target.username}!`;
+        loadFriendsData();
+      });
+
+      document.getElementById('btn-refresh-friends').addEventListener('click', loadFriendsData);
+
+      async function loadFriendsData() {
+        if (!currentUser) return;
+        const { data: friendships } = await sb
+          .from('friendships')
+          .select('*')
+          .or(`requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`);
+
+        const pending = (friendships || []).filter(f => f.status === 'pending' && f.addressee_id === currentUser.id);
+        const accepted = (friendships || []).filter(f => f.status === 'accepted');
+
+        const pendingSection = document.getElementById('pending-requests-section');
+        const pendingList = document.getElementById('pending-requests-list');
+        pendingList.innerHTML = '';
+
+        if (pending.length > 0) {
+          pendingSection.style.display = 'block';
+          const reqIds = pending.map(p => p.requester_id);
+          const { data: reqProfiles } = await sb.from('profiles').select('id, username').in('id', reqIds);
+          const nameMap = Object.fromEntries((reqProfiles || []).map(p => [p.id, p.username]));
+
+          pending.forEach(req => {
+            const row = document.createElement('div');
+            row.className = 'friend-row';
+            row.innerHTML = `<span>@${nameMap[req.requester_id] || 'user'}</span>`;
+            const acceptBtn = document.createElement('button');
+            acceptBtn.className = 'btn-secondary';
+            acceptBtn.textContent = 'Accept';
+            acceptBtn.onclick = async () => {
+              await sb.from('friendships').update({ status: 'accepted' }).eq('id', req.id);
+              loadFriendsData();
+            };
+            row.appendChild(acceptBtn);
+            pendingList.appendChild(row);
+          });
+        } else {
+          pendingSection.style.display = 'none';
+        }
+
+        const statsList = document.getElementById('friends-stats-list');
+        statsList.innerHTML = '';
+
+        const friendIds = accepted.map(f => f.requester_id === currentUser.id ? f.addressee_id : f.requester_id);
+        if (friendIds.length === 0) {
+          statsList.innerHTML = '<div style="font-size:0.85rem; color:#94A3B8;">No friends added yet. Add someone by @username above!</div>';
+          return;
+        }
+
+        const [{ data: fProfiles }, { data: fLogs }] = await Promise.all([
+          sb.from('profiles').select('id, username').in('id', friendIds),
+          sb.from('drink_logs').select('user_id, app_type, quantity, amount_ml').in('user_id', friendIds),
+        ]);
+
+        const byUser = {};
+        friendIds.forEach(id => { byUser[id] = { rbCount: 0, rbMl: 0, chCount: 0, chMl: 0 }; });
+        (fLogs || []).forEach(l => {
+          const u = byUser[l.user_id];
+          if (!u) return;
+          if (l.app_type === 'redbull') {
+            u.rbCount += (l.quantity || 1);
+            u.rbMl += Number(l.amount_ml || 250);
+          } else {
+            u.chCount += (l.quantity || 1);
+            u.chMl += Number(l.amount_ml || 0);
+          }
+        });
+
+        (fProfiles || []).forEach(p => {
+          const s = byUser[p.id] || { rbCount: 0, rbMl: 0, chCount: 0, chMl: 0 };
+          const row = document.createElement('div');
+          row.className = 'friend-row';
+          row.innerHTML = `
+            <div>
+              <div style="font-weight:700; color:#F8FAFC;">@${p.username}</div>
+              <div style="font-size:0.78rem; color:#94A3B8;">Red Bull: <strong style="color:#38BDF8;">${s.rbCount} cans</strong> (${s.rbMl} ml) &bull; Chipli: <strong style="color:#FBBF24;">${s.chCount} bottles</strong> (${s.chMl} ml)</div>
+            </div>
+          `;
+          statsList.appendChild(row);
+        });
+      }
+
+      window.addEventListener('message', async (event) => {
+        if (!event.data || event.data.type !== 'SYNC_DRINK_LOG' || !currentUser) return;
+        const { app_type, item_id, item_name, quantity, amount_ml } = event.data;
+        await sb.from('drink_logs').insert({
+          user_id: currentUser.id,
+          app_type,
+          item_id,
+          item_name,
+          quantity: quantity || 1,
+          amount_ml: amount_ml || 250,
+        });
+      });
+
+      refreshSession();
     })();
   </script>
 </body>
