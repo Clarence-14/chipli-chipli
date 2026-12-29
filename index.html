@@ -468,21 +468,18 @@
           return;
         }
         authStatus.textContent = 'Creating account...';
-        const { data, error } = await sb.auth.signUp({ email, password });
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: { username } },
+        });
         if (error) {
           authStatus.textContent = error.message;
           return;
         }
-        if (data.user) {
-          const { error: profErr } = await sb.from('profiles').insert({
-            id: data.user.id,
-            username,
-            display_name: username,
-          });
-          if (profErr) {
-            authStatus.textContent = profErr.message;
-            return;
-          }
+        if (!data.session) {
+          authStatus.textContent = 'Account created! Check your email to confirm, then click Sign In.';
+          return;
         }
         authStatus.textContent = 'Account created!';
         await refreshSession();
